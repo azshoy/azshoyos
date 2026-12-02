@@ -23,6 +23,13 @@ type ProLayoutProps = {
   children: ReactNode
 }
 
+export const MailIcon = () => (
+  <svg className={styles.contactIcon} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden={true}>
+    <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"/>
+    <path d="M2.5 4.25 8 8.5l5.5-4.25"/>
+  </svg>
+)
+
 const defaultDescription = "Software engineering and design: selected work and the people behind it."
 
 const nav = [
@@ -68,14 +75,22 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
                 </Link>
               ))}
             </nav>
+            <a className={styles.contactButton} href={`mailto:${org.email}`} aria-label={`Contact az.sh: ${org.email}`}>
+              <MailIcon/>
+              <span className={styles.contactButtonText}>Contact</span>
+            </a>
             <ThemeToggle/>
           </div>
         </div>
       </header>
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>
-        az.sh · selected work and the people behind it.{" "}
-        <CopyValue value={org.email} label={"email address"}/>
+        <div className={styles.footerInner}>
+          <span>
+            {org.legalName} · Business ID {org.businessId} · {org.locations.join(" and ")}, Finland
+          </span>
+          <CopyValue value={org.email} label={"email address"}/>
+        </div>
       </footer>
     </div>
   )

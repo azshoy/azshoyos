@@ -7,6 +7,7 @@ import {asPerson, PersonEducation, PersonFacts} from "@/components/standalonePag
 import {orderedGroups, tagGroupClass} from "@/components/standalonePages/portfolioPro/tags";
 import {cls} from "@/util/misc";
 import {RelatedItem} from "@/util/portfolio";
+import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
 
 // The link between people and projects lives on the person entry. Both sides are
@@ -22,6 +23,9 @@ type ItemDetailProps = {
   // People who worked on this project.
   team?: RelatedItem[]
 }
+
+// "2024 → present" should never break with the arrow orphaned at a line end.
+export const keepArrows = (text: string) => text.replace(/ → /g, "\u00a0→\u00a0")
 
 const backLabel = {projects: "Back to projects", people: "Back to people"}
 
@@ -48,13 +52,29 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
         <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'xl' : 'lg'} kind={target === 'people' ? 'person' : 'project'}/>
         <div>
           <h1 className={styles.detailTitle}>{item.title}</h1>
-          {item.subtitle ? <p className={styles.detailSubtitle}>{item.subtitle}</p> : null}
+          {item.subtitle ? <p className={styles.detailSubtitle}>{keepArrows(item.subtitle)}</p> : null}
           {item.alternateTitle ? (
-            <p><span className={styles.nickChip} style={{marginLeft: 0}}>{item.alternateTitle}</span></p>
+            <p className={styles.handle}>Handle <span className={styles.nickChip}>{item.alternateTitle}</span></p>
           ) : null}
         </div>
         {person ? <div className={styles.headFacts}><PersonFacts person={person}/></div> : null}
       </div>
+
+      {/* On narrow screens the aside drops below the whole article, so the
+          people who did the work are named up front as well. */}
+      {team.length > 0 ? (
+        <div className={styles.teamStrip}>
+          <span className={styles.asideHead}>Team</span>
+          <div className={styles.teamStripRow}>
+            {team.map((m) => (
+              <Link className={styles.teamChip} key={m.id} href={m.href}>
+                <Avatar src={m.icon} name={m.title} size={'sm'} kind={'person'}/>
+                <span>{m.title}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className={styles.detailBody}>
         <article className={styles.article}>
@@ -102,11 +122,14 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
               </div>
             </>
           ) : null}
+          {target === 'projects' ? (
+            <WorkWithUs title={"Need something like this?"} text={"Tell us what you are building and where it stands today. The people who did this work reply directly."}/>
+          ) : null}
         </article>
 
         <aside className={styles.aside}>
           {team.length > 0 ? (
-            <div className={styles.asideBlock}>
+            <div className={cls(styles.asideBlock, styles.asideTeam)}>
               <h2 className={styles.asideHead}>Team</h2>
               <div className={styles.relatedRows}>
                 {team.map((m) => (
@@ -116,6 +139,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                       <span className={styles.relatedRowTitle}>{m.title}</span>
                       {m.subtitle ? <span className={styles.relatedRowSub}>{m.subtitle}</span> : null}
                     </span>
+                    <span className={styles.rowArrow} aria-hidden={true}>→</span>
                   </Link>
                 ))}
               </div>

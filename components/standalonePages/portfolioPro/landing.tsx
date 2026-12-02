@@ -2,6 +2,7 @@ import styles from "@/components/standalonePages/portfolioPro/pro.module.css";
 import Link from "next/link";
 import {CopyValue} from "@/components/standalonePages/portfolioPro/copyValue";
 import {org} from "@/util/site";
+import {MailIcon} from "@/components/standalonePages/portfolioPro/layout";
 
 
 const Arrow = () => (
@@ -29,11 +30,15 @@ export const Landing = ({projectCount, peopleCount, services, howWeWork}: Landin
 
   return (
     <div className={styles.landing}>
-      <img className={styles.landingLogo} src={"/icons/start.svg"} alt={"az.sh"}/>
-
+      <p className={styles.eyebrow}>{org.legalName} · software engineering and design · {org.locations.join(" and ")}, Finland</p>
       <h1 className={styles.landingLede}>
         We build and run software end to end: architecture, implementation, infrastructure and design.
       </h1>
+
+      <div className={styles.landingActions}>
+        <a className={styles.primaryButton} href={`mailto:${org.email}`}><MailIcon/>Email {org.email}</a>
+        <CopyValue value={org.telephone} label={"phone number"}/>
+      </div>
 
       <div className={styles.landingChoices}>
         <Link className={styles.landingCard} href={"/portfolio/projects"}>
@@ -48,13 +53,6 @@ export const Landing = ({projectCount, peopleCount, services, howWeWork}: Landin
           <Count n={peopleCount} singular={"person"} plural={"people"}/>
         </Link>
       </div>
-
-      <p className={styles.landingContact}>
-        Work with us:{" "}
-        <CopyValue value={org.email} label={"email address"}/>
-        {" · "}
-        <CopyValue value={org.telephone} label={"phone number"}/>
-      </p>
 
       {services.length > 0 ? (
         <section className={styles.services} aria-labelledby={"services-title"}>

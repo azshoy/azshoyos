@@ -8,6 +8,8 @@ type TagListProps = {
   // Passing a handler turns the chips into filter buttons.
   onSelect?: (value: string) => void
   active?: string
+  // Show "+N" for the tags left out.
+  more?: boolean
 }
 
 export type TaggedValue = {value: string, group: string}
@@ -35,7 +37,7 @@ const groupClasses: {[key: string]: string} = {
 
 export const tagGroupClass = (group: string) => groupClasses[group] ?? ''
 
-export const TagList = ({tags, limit, onSelect, active}: TagListProps) => {
+export const TagList = ({tags, limit, onSelect, active, more = true}: TagListProps) => {
   const all = flattenTags(tags)
   if (all.length === 0) return null
   // The tag a card matched on has to be among the ones it shows, or the card
@@ -57,7 +59,7 @@ export const TagList = ({tags, limit, onSelect, active}: TagListProps) => {
       ) : (
         <span className={cls(styles.tag, tagGroupClass(t.group))} key={t.value}>{t.value}</span>
       )))}
-      {rest > 0 ? <span className={styles.tagMore}>+{rest}</span> : null}
+      {more && rest > 0 ? <span className={styles.tagMore}>+{rest}</span> : null}
     </div>
   )
 }

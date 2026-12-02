@@ -9,6 +9,7 @@ import Link from "next/link";
 import {useRouter} from "next/router";
 import {CSSProperties, useEffect, useMemo, useRef, useState} from "react";
 import {itemPath} from "@/util/portfolio";
+import {keepArrows} from "@/components/standalonePages/portfolioPro/itemDetail";
 
 
 type ItemListProps = {
@@ -27,6 +28,11 @@ const coverImage = (item: IDdAndKeyWorded) => {
   const src = (token && images[token]) || Object.values(images)[0]
   if (!src) return undefined
   return src.startsWith("http") ? src : `${portfolioAPIURL}${src}`
+}
+
+const workTags = (tags: {[key: string]: string[]} = {}) => {
+  const {interests, ...work} = tags
+  return Object.values(work).some((v) => v && v.length > 0) ? work : {interests: interests ?? []}
 }
 
 export const ItemList = ({items, target, title, lede}: ItemListProps) => {
@@ -155,17 +161,22 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
                 )}
               </div>
             ) : null}
-            <div className={styles.cardHead}>
-              <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
+            <div className={cls(styles.cardHead, target === 'people' ? styles.cardHeadTop : '')}>
+              {/* A logo-only project already shows its logo as the cover. */}
+              {target === 'people' || coverImage(item)
+                ? <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
+                : null}
               <div>
                 <div className={styles.cardTitle}>
                   <Link className={styles.cardLink} href={itemPath(target, item)}>{item.title}</Link>
                 </div>
-                {item.subtitle ? <div className={styles.cardSubtitle}>{item.subtitle}</div> : null}
+                {item.subtitle ? <div className={styles.cardSubtitle}>{keepArrows(item.subtitle)}</div> : null}
               </div>
             </div>
             {item.description ? <p className={styles.cardBody}>{item.description}</p> : null}
-            <TagList tags={item.tags} limit={3} onSelect={selectTag} active={tag}/>
+            {/* Lists compare people on what they work with; interests stay on the profile. */}
+            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
+            {target === 'projects' ? <span className={styles.cardCta} aria-hidden={true}>Read case study →</span> : null}
           </div>
         ))}
       </div>

@@ -188,10 +188,18 @@
   width: 100%;
   max-width: 76rem;
   margin: 0 auto;
-  padding: 2rem;
-  border-top: 1px solid var(--pro-border);
+  padding: 0 2rem;
   color: var(--pro-faint);
   font-size: 0.85rem;
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1.75rem 0 2rem;
+  border-top: 1px solid var(--pro-border);
 }
 
 /* ---------- landing ---------- */
@@ -200,26 +208,111 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 4rem 0 2rem;
+  max-width: 52rem;
+  padding: 3rem 0 2rem;
   animation: rise 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
-.landingLogo {
-  width: 3.75rem;
-  height: 3.75rem;
-  margin-bottom: 1.75rem;
+
+
+.eyebrow {
+  margin-bottom: 1rem;
+  color: var(--pro-muted);
+  font-size: 0.9rem;
 }
 
 .landingLede {
   font-family: var(--pro-display);
-  font-weight: inherit; /* it is the h1 now, but should look like the paragraph it was */
-  font-size: 1.5rem;
-  line-height: 1.45;
+  font-weight: 620;
+  font-size: 2.6rem;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  max-width: 24ch;
+  margin-bottom: 1.75rem;
+}
+
+.landingActions,
+.workWithUsActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.landingActions {
+  margin-bottom: 3rem;
+}
+
+.page a.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--pro-radius-sm);
+  background-color: var(--pro-accent);
+  color: var(--pro-bg);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color var(--pro-motion);
+}
+
+.page a.primaryButton:hover {
+  background-color: color-mix(in srgb, var(--pro-accent) 85%, var(--pro-text));
+}
+
+.page a.primaryButton:focus-visible,
+.page a.contactButton:focus-visible,
+.page a.teamChip:focus-visible,
+.page a.teamRow:focus-visible,
+.page a.relatedRow:focus-visible {
+  outline: 2px solid var(--pro-accent);
+  outline-offset: 3px;
+}
+
+.contactIcon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+/* Header contact: the one coloured control in the bar. */
+.page a.contactButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--pro-radius-sm);
+  background-color: var(--pro-accent);
+  color: var(--pro-bg);
+  font-size: 0.94rem;
+  font-weight: 600;
+  transition: background-color var(--pro-motion);
+}
+
+.page a.contactButton:hover {
+  background-color: color-mix(in srgb, var(--pro-accent) 85%, var(--pro-text));
+}
+
+/* Closing call to action on case studies. */
+.workWithUs {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid var(--pro-border);
+  border-radius: var(--pro-radius);
+  background-color: var(--pro-surface);
+}
+
+.workWithUsTitle {
+  font-family: var(--pro-display);
+  font-size: 1.3rem;
+  font-weight: 620;
   letter-spacing: -0.015em;
-  max-width: 32ch;
-  margin-bottom: 2.75rem;
+}
+
+.workWithUsText {
+  margin: 0.4rem 0 1.1rem;
+  color: var(--pro-muted);
+  max-width: 52ch;
 }
 
 /* "What we do" on /portfolio: each service with the page that proves it. */
@@ -279,11 +372,7 @@
   .page a.serviceProof { grid-column: 1; }
 }
 
-.landingContact {
-  margin-top: 2rem;
-  color: var(--pro-muted);
-  font-size: 0.95rem;
-}
+
 
 /* A copy action, not a link: dashed underline hints that clicking does not
    navigate. The value stays selectable for anyone who prefers highlighting. */
@@ -404,8 +493,9 @@
 }
 
 @media (max-width: 40rem) {
-  .landing { padding-top: 2.5rem; }
-  .landingLede { font-size: 1.15rem; margin-bottom: 2rem; }
+  .landing { padding-top: 1rem; }
+  .landingLede { font-size: 1.75rem; }
+  .landingActions { margin-bottom: 2.25rem; }
 }
 
 /* ---------- list page ---------- */
@@ -581,6 +671,16 @@
   font-size: 0.92rem;
 }
 
+.cardHeadTop {
+  align-items: flex-start;
+}
+
+.cardCta {
+  color: var(--pro-accent);
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+
 /* Cards in a row stretch to the tallest, so pinning the tags to the bottom keeps
    the chip rows on one line even when the pitches differ in length. */
 .card .tags {
@@ -644,6 +744,12 @@
     radial-gradient(circle at 50% 45%, var(--pro-accent-soft), transparent 48%),
     var(--pro-surface);
   border-bottom: 1px solid var(--pro-border);
+}
+
+.handle {
+  margin-top: 0.4rem;
+  color: var(--pro-faint);
+  font-size: 0.8rem;
 }
 
 .nickChip {
@@ -936,12 +1042,12 @@
 }
 
 .sectionHeading {
-  margin: 2rem 0 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 650;
-  letter-spacing: 0.09em;
+  margin: 2.5rem 0 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--pro-faint);
+  color: var(--pro-text);
 }
 
 .mainLinks {
@@ -1175,6 +1281,51 @@
   line-height: 1.35;
 }
 
+.rowArrow {
+  margin-left: auto;
+  color: var(--pro-faint);
+  transition: color var(--pro-motion), transform var(--pro-motion);
+}
+
+.page a.teamRow:hover .rowArrow {
+  color: var(--pro-accent);
+  transform: translateX(2px);
+}
+
+/* Shown only once the aside has dropped below the article. */
+.teamStrip {
+  display: none;
+}
+
+.teamStripRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.page a.teamChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--pro-border);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 550;
+  transition: border-color var(--pro-motion);
+}
+
+.page a.teamChip:hover {
+  border-color: var(--pro-accent);
+}
+
+.teamChip .avatar,
+.teamChip .avatarSlot {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+}
+
 .relatedList {
   display: flex;
   flex-wrap: wrap;
@@ -1214,6 +1365,14 @@
     border-top: 1px solid var(--pro-border);
     padding-top: 1.5rem;
   }
+  .teamStrip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--pro-border);
+  }
+  .asideTeam { display: none; }
 }
 
 @media (max-width: 40rem) {
@@ -1223,6 +1382,11 @@
   .navLink { padding: 0.35rem 0.55rem; }
   .themeOption { width: 1.6rem; }
   .main { padding: 1.75rem 1rem 3.5rem; }
+  .footer { padding: 0 1rem; }
+  .contactButtonText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .page a.contactButton { padding: 0.45rem 0.55rem; }
+  .navLink { padding: 0.35rem 0.45rem; }
+  .workWithUs { padding: 1.25rem; }
   .toolbar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
   .searchWrap { max-width: none; }
   .count { align-self: flex-end; }

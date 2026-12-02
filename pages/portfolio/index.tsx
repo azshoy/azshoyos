@@ -24,7 +24,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   // is missing from the API links to the team instead.
   const withProof: ServiceProof[] = services.map((s): ServiceProof => {
     const project = "project" in s.evidence ? projects[s.evidence.project] : undefined
-    const proof = project ? {label: `Case study: ${project.title}`, href: itemPath('projects', project), external: false}
+    const proof = project ? {label: `${project.title.split(/[:,]/)[0].trim()} case study`, href: itemPath('projects', project), external: false}
       : "url" in s.evidence ? {label: "This site's source code", href: s.evidence.url, external: true}
       : {label: "The team", href: "/portfolio/people", external: false}
     // Two services can share a case study; screen readers list links by name, so each gets its own.
