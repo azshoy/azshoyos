@@ -9,28 +9,17 @@ import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 import {RelatedItem} from "@/util/portfolio";
 
 
-const Arrow = () => (
-  <svg className={styles.landingArrow} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden={true}>
-    <path d="M3 8h10M9 4l4 4-4 4"/>
-  </svg>
-)
-
-const Count = ({n, singular, plural}: {n: number, singular: string, plural: string}) => (
-  // Renders nothing until the fetch lands, so the card does not jump.
-  <span className={styles.landingCount}>{n > 0 ? `${n} ${n === 1 ? singular : plural}` : " "}</span>
-)
 
 // A service and the page that proves it, resolved by the page from util/site.ts.
 export type ServiceProof = {name: string, detail: string, proof: {label: string, ariaLabel: string, href: string, external: boolean}}
 
 type LandingProps = {
   caseStudies: RelatedItem[]
-  peopleCount: number
+  team: RelatedItem[]
   services: ServiceProof[]
-  howWeWork: string
 }
 
-export const Landing = ({caseStudies, peopleCount, services, howWeWork}: LandingProps) => {
+export const Landing = ({caseStudies, team, services}: LandingProps) => {
 
   return (
     <div className={styles.landing}>
@@ -53,17 +42,26 @@ export const Landing = ({caseStudies, peopleCount, services, howWeWork}: Landing
               <Avatar src={c.icon} name={c.title} size={'sm'} kind={'project'}/>
               <span className={styles.landingCardTitle}>{c.title}</span>
               {c.subtitle ? <span className={styles.landingCardText}>{keepArrows(c.subtitle)}</span> : null}
-              <span className={styles.landingCardMore}>Read case study <Arrow/></span>
+              <span className={styles.landingCardMore}>Read case study →</span>
             </Link>
           ))}
-          <Link className={styles.landingCard} href={"/portfolio/people"}>
-            <span className={styles.landingCardTitle}>The team</span>
-            <span className={styles.landingCardText}>The engineers and designers who do the work.</span>
-            <Count n={peopleCount} singular={"person"} plural={"people"}/>
-            <span className={styles.landingCardMore}>Meet the people <Arrow/></span>
-          </Link>
         </div>
       </section>
+
+      {/* Who does the work, as faces: one click to the team, two to a person. */}
+      {team.length > 0 ? (
+        <Link className={styles.teamBand} href={"/portfolio/people"}>
+          <span className={styles.avatarStack} aria-hidden={true}>
+            {team.slice(0, 9).map((m) => <Avatar key={m.id} src={m.icon} name={m.title} size={'sm'} kind={'person'}/>)}
+          </span>
+          <span className={styles.teamBandText}>
+            <span className={styles.landingCardTitle}>The team</span>
+            <span className={styles.landingCardText}>{team.length} engineers and designers who do the work</span>
+          </span>
+          <span className={styles.landingCardMore}>Meet the people →</span>
+        </Link>
+      ) : null}
+
 
       {services.length > 0 ? (
         <section className={styles.services} aria-labelledby={"services-title"}>
@@ -79,7 +77,6 @@ export const Landing = ({caseStudies, peopleCount, services, howWeWork}: Landing
               </li>
             ))}
           </ul>
-          <p className={styles.serviceNote}>{howWeWork}</p>
         </section>
       ) : null}
 

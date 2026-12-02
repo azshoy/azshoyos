@@ -24,8 +24,15 @@ const ids = {
 }
 const ref = (id: string) => ({"@id": id})
 
+// A team member as the company pages list them: the full Person lives on the
+// person's own page under the same @id.
+export type Member = {url: string, name: string, jobTitle?: string | null}
+const memberNode = (m: Member): Node => ({
+  "@type": "Person", "@id": ids.person(m.url), name: m.name, jobTitle: m.jobTitle ?? undefined, url: m.url, worksFor: ref(ids.org),
+})
+
 // People in the portfolio, as Person ids, so the company node lists its team.
-export const organizationNode = (members: string[] = []): Node => ({
+export const organizationNode = (members: Member[] = []): Node => ({
   // ProfessionalService (a LocalBusiness) carries the address and area served
   // that local and company searches read.
   "@type": ["Organization", "ProfessionalService"],
@@ -56,7 +63,7 @@ export const organizationNode = (members: string[] = []): Node => ({
   areaServed: [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}],
   sameAs: [org.github],
   knowsAbout: services.map((s) => s.name),
-  employee: members.length ? members.map((url) => ref(ids.person(url))) : undefined,
+  employee: members.length ? members.map((m) => ref(ids.person(m.url))) : undefined,
   makesOffer: services.map((s) => ({
     "@type": "Offer",
     itemOffered: {"@type": "Service", name: s.name, description: s.detail, provider: ref(ids.org)},
@@ -82,6 +89,7 @@ const orgStub = (): Node => ({
   name: org.name,
   legalName: org.legalName,
   url: siteUrl,
+  logo: absoluteUrl(org.logo),
   identifier: {"@type": "PropertyValue", propertyID: "Y-tunnus (Finnish business ID)", value: org.businessId},
   foundingDate: org.foundingDate,
   email: org.email,
@@ -126,22 +134,24 @@ const rasterImage = (src?: string | null) => {
 
 const allTags = (item: Item) => Object.values(item.tags ?? {}).flat().filter(Boolean)
 
-export const homeGraph = (title: string, description: string, caseStudies: Item[], members: string[] = []) => {
+export const homeGraph = (title: string, description: string, caseStudies: Item[], members: Member[] = []) => {
   const url = absoluteUrl("/")
   return graph(
     websiteNode(),
     {...organizationNode(members), subjectOf: caseStudies.map((c) => ref(ids.article(absoluteUrl(itemPath('projects', c)))))},
     page("WebPage", url, title, description, {mainEntity: ref(ids.org)}),
+    ...members.map(memberNode),
   )
 }
 
-export const portfolioGraph = (title: string, description: string, members: string[] = []) => {
+export const portfolioGraph = (title: string, description: string, members: Member[] = []) => {
   const url = absoluteUrl("/portfolio")
   return graph(
     websiteNode(),
     organizationNode(members),
     page("CollectionPage", url, title, description, {breadcrumb: ref(ids.breadcrumb(url)), mainEntity: ref(ids.org)}),
     crumbs(url, [portfolioCrumb]),
+    ...members.map(memberNode),
   )
 }
 
@@ -186,12 +196,13 @@ export const personGraph = (item: Item, description: string) => {
       givenName: p?.firstName,
       familyName: p?.lastName,
       jobTitle: item.subtitle ?? undefined,
-      description,
+      description: description.replace(/\s+/g, " ").trim(),
       image: rasterImage(item.icon),
       url,
       worksFor: ref(ids.org),
       workLocation: (p?.contact?.location ?? []).map((name) => ({"@type": "Place", name: `${name}, Finland`})),
-      knowsAbout: allTags(item),
+      // Interests are hobbies, not expertise.
+      knowsAbout: Object.entries(item.tags ?? {}).filter(([g]) => g !== 'interests').flatMap(([, v]) => v ?? []).filter(Boolean),
       knowsLanguage: p?.languages,
       sameAs: httpUrls((p?.links ?? []).map((l) => l.url)),
     },

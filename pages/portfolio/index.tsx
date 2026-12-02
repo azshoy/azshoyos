@@ -1,21 +1,21 @@
 import {ProLayout} from "@/components/standalonePages/portfolioPro/layout";
 import {Landing, ServiceProof} from "@/components/standalonePages/portfolioPro/landing";
 import {GetStaticProps} from "next";
-import {itemPath, loadPortfolio, RelatedItem} from "@/util/portfolio";
-import {portfolioGraph} from "@/util/structuredData";
+import {itemPath, loadPortfolio, personWithRole, RelatedItem} from "@/util/portfolio";
+import {Member, portfolioGraph} from "@/util/structuredData";
 import {absoluteUrl, org, services} from "@/util/site";
 
 
-type Props = {caseStudies: RelatedItem[], peopleCount: number, services: ServiceProof[], members: string[]}
+type Props = {caseStudies: RelatedItem[], team: RelatedItem[], services: ServiceProof[], members: Member[]}
 
 const title = "Software consultancy in Oulu and Helsinki · az.sh"
 // Under 155 characters, so search results show all of it.
 const description = "az.sh Oy builds and runs software end to end from Oulu and Helsinki: DeFi protocols, Go and Next.js SaaS, "
   + "cloud, QA and design. Case studies and team."
 
-const ProLanding = ({caseStudies, peopleCount, services, members}: Props) => (
+const ProLanding = ({caseStudies, team, services, members}: Props) => (
   <ProLayout title={title} description={description} jsonLd={portfolioGraph(title, description, members)} markdownPath={"/portfolio.md"}>
-    <Landing caseStudies={caseStudies} peopleCount={peopleCount} services={services} howWeWork={org.howWeWork}/>
+    <Landing caseStudies={caseStudies} team={team} services={services}/>
   </ProLayout>
 )
 
@@ -25,7 +25,9 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   // is missing from the API links to the team instead.
   const withProof: ServiceProof[] = services.map((s): ServiceProof => {
     const project = "project" in s.evidence ? projects[s.evidence.project] : undefined
+    const person = "role" in s.evidence ? personWithRole(people, s.evidence.role) : undefined
     const proof = project ? {label: `${project.title.split(/[:,]/)[0].trim()} case study`, href: itemPath('projects', project), external: false}
+      : person ? {label: `${person.title}'s profile`, href: itemPath('people', person), external: false}
       : "url" in s.evidence ? {label: "This site's source code", href: s.evidence.url, external: true}
       : {label: "The team", href: "/portfolio/people", external: false}
     // Two services can share a case study; screen readers list links by name, so each gets its own.
@@ -35,8 +37,12 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   return {
     props: {caseStudies: Object.values(projects).map((p) => ({
         id: p.id, title: p.title, subtitle: p.subtitle ?? null, icon: p.icon, href: itemPath('projects', p),
-      })), peopleCount: Object.keys(people).length, services: withProof,
-      members: Object.values(people).map((p) => absoluteUrl(itemPath('people', p)))},
+      })),
+      team: Object.values(people).map((p) => ({
+        id: p.id, title: p.title, subtitle: p.subtitle ?? null, icon: p.icon, href: itemPath('people', p),
+      })),
+      services: withProof,
+      members: Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: p.subtitle ?? null}))},
     revalidate: 300,
   }
 }

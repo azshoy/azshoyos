@@ -8,6 +8,7 @@ import {orderedGroups, tagGroupClass} from "@/components/standalonePages/portfol
 import {cls} from "@/util/misc";
 import {RelatedItem} from "@/util/portfolio";
 import {org} from "@/util/site";
+import {MailIcon} from "@/components/standalonePages/portfolioPro/layout";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
 
@@ -57,6 +58,11 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
           {item.alternateTitle ? (
             <p className={styles.handle}>Handle <span className={styles.nickChip}>{item.alternateTitle}</span></p>
           ) : null}
+          {person?.contact?.email ? (
+            <a className={cls(styles.primaryButton, styles.headButton)} href={`mailto:${person.contact.email}`}>
+              <MailIcon/>Email {person.firstName || item.title.split(" ")[0]}
+            </a>
+          ) : null}
         </div>
         {person ? <div className={styles.headFacts}><PersonFacts person={person}/></div> : null}
       </div>
@@ -70,7 +76,10 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
             {team.map((m) => (
               <Link className={styles.teamChip} key={m.id} href={m.href}>
                 <Avatar src={m.icon} name={m.title} size={'sm'} kind={'person'}/>
-                <span>{m.title}</span>
+                <span className={styles.relatedRowText}>
+                  <span className={styles.relatedRowTitle}>{m.title}</span>
+                  {m.subtitle ? <span className={styles.relatedRowSub}>{m.subtitle}</span> : null}
+                </span>
               </Link>
             ))}
           </div>
@@ -124,9 +133,6 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
               </div>
             </>
           ) : null}
-          {target === 'projects' ? (
-            <WorkWithUs title={"Need something like this?"} text={org.contactBrief}/>
-          ) : null}
         </article>
 
         <aside className={styles.aside}>
@@ -147,17 +153,6 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
               </div>
             </div>
           ) : null}
-          {/* A long write-up gets a contents list; the aside is sticky, so it stays in reach. */}
-          {!person && item.mainText && sectionsOf(item.mainText).length >= 4 ? (
-            <nav className={cls(styles.asideBlock, styles.asideContents)} aria-label={"On this page"}>
-              <h2 className={styles.asideHead}>On this page</h2>
-              <ol className={styles.contents}>
-                {sectionsOf(item.mainText).map((s) => (
-                  <li key={s.id}><a href={`#${s.id}`}>{s.label.replace(/^\d+\s*·\s*/, "")}</a></li>
-                ))}
-              </ol>
-            </nav>
-          ) : null}
           {tagGroups.map(([group, values]) => (
             <div className={styles.asideBlock} key={group}>
               <h2 className={styles.asideHead}>{group}</h2>
@@ -172,8 +167,26 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
               </div>
             </div>
           ))}
+          {/* A long write-up gets a contents list; it comes last in the aside and sticks, so it stays in reach. */}
+          {!person && item.mainText && sectionsOf(item.mainText).length >= 4 ? (
+            <nav className={cls(styles.asideBlock, styles.asideContents, styles.asideSticky)} aria-label={"On this page"}>
+              <h2 className={styles.asideHead}>On this page</h2>
+              <ul className={styles.contents}>
+                {sectionsOf(item.mainText).map((s) => (
+                  <li key={s.id}><a href={`#${s.id}`}>{s.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
         </aside>
       </div>
+
+      {/* After the tags on narrow screens too, so the page ends on the next step. */}
+      {target === 'projects' ? (
+        <div className={styles.detailClose}>
+          <WorkWithUs title={"Need something like this?"} text={org.contactBrief}/>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -61,6 +61,10 @@ export const resolveItem = (items: ItemDict, segment: string): {item?: ItemDict[
   return items[segment] ? {item: items[segment], redirect: slugOf(items[segment])} : {}
 }
 
+// The person whose job title names a role, as proof for a service line.
+export const personWithRole = (people: ItemDict, role: string) =>
+  Object.values(people).find((p) => (p.subtitle ?? "").toLowerCase().includes(role.toLowerCase()))
+
 export type RelatedItem = {
   id: string
   title: string

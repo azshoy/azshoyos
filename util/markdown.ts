@@ -3,7 +3,7 @@ import {imageToken, isSectionHeading, listParts, partHeading} from "@/components
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {absoluteUrl, org, Service, services} from "@/util/site";
-import {itemPath, Portfolio, RelatedItem, summaryOf, teamOf} from "@/util/portfolio";
+import {itemPath, personWithRole, Portfolio, RelatedItem, summaryOf, teamOf} from "@/util/portfolio";
 
 
 // Markdown for AI assistants and coding agents: /llms.txt (https://llmstxt.org),
@@ -38,9 +38,12 @@ const bodyMarkdown = (text: string, images: {[key: string]: string} = {}, top = 
 
 const link = (title: string, path: string) => `[${inline(title)}](${absoluteUrl(path)})`
 
-const serviceLine = (s: Service, {projects}: Portfolio) => {
+const serviceLine = (s: Service, data: Portfolio) => {
+  const {projects} = data
   const proof = "project" in s.evidence ? projects[s.evidence.project] : undefined
+  const person = "role" in s.evidence ? personWithRole(data.people, s.evidence.role) : undefined
   const where = proof ? link(proof.title, itemPath('projects', proof))
+    : person ? link(person.title, itemPath('people', person))
     : "url" in s.evidence ? `[${s.evidence.url.replace(/^https:\/\//, "")}](${s.evidence.url})`
     : link("the team", "/portfolio/people")
   return `- **${s.name}**: ${s.detail}. See ${where}.`

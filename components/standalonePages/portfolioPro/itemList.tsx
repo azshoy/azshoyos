@@ -172,9 +172,11 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               </div>
             </div>
             {item.description ? <p className={styles.cardBody}>{item.description}</p> : null}
-            {/* Lists compare people on what they work with; interests stay on the profile. */}
-            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
-            <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study →" : "View profile →"}</span>
+            <div className={styles.cardFoot}>
+              {/* Lists compare people on what they work with; interests stay on the profile. */}
+              <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
+              <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study" : "View profile"} →</span>
+            </div>
           </div>
         ))}
       </div>

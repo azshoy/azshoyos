@@ -73,7 +73,7 @@ const CloseComputer = () => {
 
 export const getStaticProps: GetStaticProps = async () => {
   const {projects, people}: {projects: ItemDict, people: ItemDict} = await loadPortfolio()
-  const members = Object.values(people).map((p) => absoluteUrl(itemPath('people', p)))
+  const members = Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: p.subtitle ?? null}))
   const caseStudies: CaseStudy[] = Object.values(projects)
     .map((p) => ({title: p.title, href: itemPath('projects', p), description: p.description ?? null}))
   return {props: {caseStudies, jsonLd: homeGraph(title, description, Object.values(projects), members)}, revalidate: 300}

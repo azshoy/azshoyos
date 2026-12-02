@@ -49,7 +49,8 @@ export const org = {
 export type Service = {
   name: string
   detail: string
-  evidence: {project: string} | {people: true} | {url: string}
+  // `role`: the profile whose job title contains this word; the team list if none does.
+  evidence: {project: string} | {role: string} | {url: string}
 }
 
 // Ordered by how much published evidence stands behind each line. Kept in line
@@ -88,7 +89,7 @@ export const services: Service[] = [
   {
     name: "Embedded systems",
     detail: "C/C++, VHDL and Yocto on Xilinx/AMD hardware",
-    evidence: {people: true},
+    evidence: {role: "Embedded"},
   },
 ]
 
