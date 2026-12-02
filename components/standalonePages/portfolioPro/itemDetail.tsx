@@ -49,7 +49,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
       <Link className={styles.back} href={`/portfolio/${target}`}>← {backLabel[target]}</Link>
 
       <div className={styles.detailHead}>
-        <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'xl' : 'lg'} kind={target === 'people' ? 'person' : 'project'}/>
+        <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'xl' : 'lg'} kind={target === 'people' ? 'person' : 'project'} lead={true}/>
         <div>
           <h1 className={styles.detailTitle}>{item.title}</h1>
           {item.subtitle ? <p className={styles.detailSubtitle}>{keepArrows(item.subtitle)}</p> : null}

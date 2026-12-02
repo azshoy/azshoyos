@@ -3,17 +3,18 @@ import {Landing, ServiceProof} from "@/components/standalonePages/portfolioPro/l
 import {GetStaticProps} from "next";
 import {itemPath, loadPortfolio} from "@/util/portfolio";
 import {portfolioGraph} from "@/util/structuredData";
-import {org, services} from "@/util/site";
+import {absoluteUrl, org, services} from "@/util/site";
 
 
-type Props = {projectCount: number, peopleCount: number, services: ServiceProof[]}
+type Props = {projectCount: number, peopleCount: number, services: ServiceProof[], members: string[]}
 
-const title = "Portfolio: case studies and team · az.sh"
-const description = "az.sh is a software engineering and design consultancy from Oulu and Helsinki, Finland. "
-  + "Case studies in Web3, fullstack, cloud, QA and design, and the people who did the work."
+const title = "Software consultancy in Oulu and Helsinki · az.sh"
+// Under 155 characters, so search results show all of it.
+const description = "az.sh Oy builds and runs software end to end from Oulu and Helsinki: DeFi protocols, Go and Next.js SaaS, "
+  + "cloud, QA and design. Case studies and team."
 
-const ProLanding = ({projectCount, peopleCount, services}: Props) => (
-  <ProLayout title={title} description={description} jsonLd={portfolioGraph(title, description)} markdownPath={"/portfolio.md"}>
+const ProLanding = ({projectCount, peopleCount, services, members}: Props) => (
+  <ProLayout title={title} description={description} jsonLd={portfolioGraph(title, description, members)} markdownPath={"/portfolio.md"}>
     <Landing projectCount={projectCount} peopleCount={peopleCount} services={services} howWeWork={org.howWeWork}/>
   </ProLayout>
 )
@@ -32,7 +33,8 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     return {name: s.name, proof: {...proof, ariaLabel}, detail: `${s.detail.charAt(0).toUpperCase()}${s.detail.slice(1)}.`}
   })
   return {
-    props: {projectCount: Object.keys(projects).length, peopleCount: Object.keys(people).length, services: withProof},
+    props: {projectCount: Object.keys(projects).length, peopleCount: Object.keys(people).length, services: withProof,
+      members: Object.values(people).map((p) => absoluteUrl(itemPath('people', p)))},
     revalidate: 300,
   }
 }

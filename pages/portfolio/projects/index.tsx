@@ -7,8 +7,8 @@ import {listGraph} from "@/util/structuredData";
 
 
 const title = "Case studies: Web3, fullstack, cloud and QA · az.sh"
-const description = "Engagements by az.sh, a Finnish software consultancy, written up in enough detail "
-  + "to judge the engineering behind them: architecture, scale, incidents and outcomes."
+const description = "Case studies by az.sh, a software consultancy in Finland: a DeFi protocol takeover, "
+  + "a real-time auction SaaS, brand design and QA."
 const lede = "Selected engagements, written up in enough detail to judge the engineering behind them."
 
 const ProProjects = ({projects}: {projects: ItemDict}) => (

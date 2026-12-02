@@ -143,12 +143,12 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
                 {coverImage(item) ? (
                   // Vector covers skip the optimizer, which refuses SVG.
                   coverImage(item)!.split("?")[0].endsWith(".svg") ? (
-                    <img className={styles.cardCoverImage} src={coverImage(item)} alt="" loading="lazy"/>
+                    <img className={styles.cardCoverImage} src={coverImage(item)} alt={`Screenshot from ${item.title}`} loading="lazy"/>
                   ) : (
                     <Image
                       className={styles.cardCoverImage}
                       src={coverImage(item)!}
-                      alt=""
+                      alt={`Screenshot from ${item.title}`}
                       fill={true}
                       sizes={"(max-width: 40rem) 100vw, 21rem"}
                       loading="lazy"

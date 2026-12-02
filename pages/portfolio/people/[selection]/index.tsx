@@ -23,6 +23,7 @@ const ProPerson = ({people, id, related}: Props) => {
   return (
     <ProLayout
       active={'people'}
+      ogType={'profile'}
       title={item ? personTitle(item.title, item.subtitle) : "People · az.sh"}
       description={description}
       jsonLd={item ? personGraph(item, description) : undefined}

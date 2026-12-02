@@ -54,6 +54,10 @@ export const itemPath = (target: Target, item: {title: string, slug?: string}) =
 export const resolveItem = (items: ItemDict, segment: string): {item?: ItemDict[string], redirect?: string} => {
   const bySlug = Object.values(items).find((it) => slugOf(it) === segment)
   if (bySlug) return {item: bySlug}
+  // Slugs are lower case; a hand-typed "Defi-Protocol-…" moves to the real one.
+  const lower = segment.toLowerCase()
+  const byLower = lower !== segment ? Object.values(items).find((it) => slugOf(it) === lower) : undefined
+  if (byLower) return {item: byLower, redirect: slugOf(byLower)}
   return items[segment] ? {item: items[segment], redirect: slugOf(items[segment])} : {}
 }
 

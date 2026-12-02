@@ -1,5 +1,6 @@
 import {GetServerSideProps} from "next";
 import {loadPortfolio, Portfolio} from "@/util/portfolio";
+import {absoluteUrl} from "@/util/site";
 
 
 // Text routes (sitemap.xml, llms.txt, the .md pages) are pages-router pages
@@ -20,7 +21,15 @@ export const textRoute = (contentType: string, render: Render): GetServerSidePro
     return {props: {}}
   }
   const out = render(data, Object.fromEntries(Object.entries(params ?? {}).map(([k, v]) => [k, String(v)])))
-  if (!out) return {notFound: true}
+  if (!out) {
+    // An agent that asked for Markdown gets a Markdown answer, not the HTML 404 page.
+    if (!contentType.startsWith("text/markdown")) return {notFound: true}
+    res.statusCode = 404
+    res.setHeader("Content-Type", contentType)
+    res.setHeader("Cache-Control", "public, s-maxage=300")
+    res.end(`# Not found\n\nNothing is published at this address. The site index is ${absoluteUrl("/llms.txt")}.\n`)
+    return {props: {}}
+  }
   res.setHeader("Content-Type", contentType)
   res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400")
   // The same URL can answer HTML or Markdown depending on Accept (middleware.ts,

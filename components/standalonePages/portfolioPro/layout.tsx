@@ -20,6 +20,7 @@ type ProLayoutProps = {
   markdownPath?: string
   image?: string
   noindex?: boolean
+  ogType?: 'website' | 'article' | 'profile'
   children: ReactNode
 }
 
@@ -38,7 +39,7 @@ const nav = [
   {href: "/", label: "Desktop", key: "desktop"},
 ]
 
-export const ProLayout = ({active, title, description, jsonLd, markdownPath, image, noindex, children}: ProLayoutProps) => {
+export const ProLayout = ({active, title, description, jsonLd, markdownPath, image, noindex, ogType, children}: ProLayoutProps) => {
   return (
     <div className={styles.page}>
       <Head>
@@ -51,6 +52,7 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
         markdownPath={markdownPath}
         image={image}
         noindex={noindex}
+        ogType={ogType}
       />
       {/* Inline, not in <Head>: next/head rejects script tags, and this must run
           during parse, before the header paints, to avoid a theme flash. */}

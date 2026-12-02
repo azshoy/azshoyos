@@ -24,8 +24,11 @@ const ids = {
 }
 const ref = (id: string) => ({"@id": id})
 
-export const organizationNode = (): Node => ({
-  "@type": "Organization",
+// People in the portfolio, as Person ids, so the company node lists its team.
+export const organizationNode = (members: string[] = []): Node => ({
+  // ProfessionalService (a LocalBusiness) carries the address and area served
+  // that local and company searches read.
+  "@type": ["Organization", "ProfessionalService"],
   "@id": ids.org,
   name: org.name,
   legalName: org.legalName,
@@ -39,11 +42,21 @@ export const organizationNode = (): Node => ({
   identifier: {"@type": "PropertyValue", propertyID: "Y-tunnus (Finnish business ID)", value: org.businessId},
   email: org.email,
   telephone: org.telephone,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    email: org.email,
+    telephone: org.telephone,
+    availableLanguage: org.languages,
+    areaServed: "FI",
+    description: org.contactBrief,
+  },
   address: {"@type": "PostalAddress", ...org.address},
   location: org.locations.map((name) => ({"@type": "Place", name: `${name}, Finland`})),
   areaServed: [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}],
   sameAs: [org.github],
   knowsAbout: services.map((s) => s.name),
+  employee: members.length ? members.map((url) => ref(ids.person(url))) : undefined,
   makesOffer: services.map((s) => ({
     "@type": "Offer",
     itemOffered: {"@type": "Service", name: s.name, description: s.detail, provider: ref(ids.org)},
@@ -63,7 +76,24 @@ const websiteNode = (): Node => ({
 
 // Pages other than the two home pages carry a short Organization node so a
 // crawler that only reads one page still knows whose page it is.
-const orgStub = (): Node => ({"@type": "Organization", "@id": ids.org, name: org.name, legalName: org.legalName, url: siteUrl})
+const orgStub = (): Node => ({
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": ids.org,
+  name: org.name,
+  legalName: org.legalName,
+  url: siteUrl,
+  identifier: {"@type": "PropertyValue", propertyID: "Y-tunnus (Finnish business ID)", value: org.businessId},
+  foundingDate: org.foundingDate,
+  email: org.email,
+  telephone: org.telephone,
+  address: {"@type": "PostalAddress", ...org.address},
+})
+
+// Hand-typed profile links can carry raw "ä" and the like; emit them encoded.
+const httpUrls = (urls: string[]) => {
+  const out = urls.flatMap((u) => { try { return /^https?:\/\//.test(u) ? [new URL(u).href] : [] } catch { return [] } })
+  return out.length ? out : undefined
+}
 
 const crumbs = (url: string, trail: {name: string, path: string}[]): Node => ({
   "@type": "BreadcrumbList",
@@ -96,20 +126,20 @@ const rasterImage = (src?: string | null) => {
 
 const allTags = (item: Item) => Object.values(item.tags ?? {}).flat().filter(Boolean)
 
-export const homeGraph = (title: string, description: string, caseStudies: Item[]) => {
+export const homeGraph = (title: string, description: string, caseStudies: Item[], members: string[] = []) => {
   const url = absoluteUrl("/")
   return graph(
     websiteNode(),
-    {...organizationNode(), subjectOf: caseStudies.map((c) => ref(ids.article(absoluteUrl(itemPath('projects', c)))))},
+    {...organizationNode(members), subjectOf: caseStudies.map((c) => ref(ids.article(absoluteUrl(itemPath('projects', c)))))},
     page("WebPage", url, title, description, {mainEntity: ref(ids.org)}),
   )
 }
 
-export const portfolioGraph = (title: string, description: string) => {
+export const portfolioGraph = (title: string, description: string, members: string[] = []) => {
   const url = absoluteUrl("/portfolio")
   return graph(
     websiteNode(),
-    organizationNode(),
+    organizationNode(members),
     page("CollectionPage", url, title, description, {breadcrumb: ref(ids.breadcrumb(url)), mainEntity: ref(ids.org)}),
     crumbs(url, [portfolioCrumb]),
   )
@@ -163,7 +193,7 @@ export const personGraph = (item: Item, description: string) => {
       workLocation: (p?.contact?.location ?? []).map((name) => ({"@type": "Place", name: `${name}, Finland`})),
       knowsAbout: allTags(item),
       knowsLanguage: p?.languages,
-      sameAs: (p?.links ?? []).map((l) => l.url).filter((u) => /^https?:\/\//.test(u)),
+      sameAs: httpUrls((p?.links ?? []).map((l) => l.url)),
     },
     crumbs(url, [portfolioCrumb, listCrumb('people'), {name: item.title, path: itemPath('people', item)}]),
   )

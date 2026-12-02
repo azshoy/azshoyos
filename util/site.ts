@@ -28,6 +28,11 @@ export const org = {
   github: "https://github.com/azshoy",
   // This site's own public repository: the working example of an agent-ready codebase.
   repository: "https://github.com/azshoy/azshoyos",
+  // Languages the team works in (the people pages in the portfolio API).
+  languages: ["English", "Finnish"],
+  // What an enquiry should say, for the contact blocks and the text layer.
+  contactBrief: "Say what you are building, where it stands today (an idea, in development or live in production) and when you need help. "
+    + "English or Finnish.",
   logo: "/logo-512.png",
   ogImage: "/og.png",
   tagline: "Software engineering and design from Finland",
@@ -88,9 +93,12 @@ export const services: Service[] = [
 ]
 
 // Search results cut descriptions at about 155 characters; cut on a word.
+// A whole sentence is preferred, so the snippet does not end on "…".
 export const clip = (text: string, max = 155) => {
   const flat = text.replace(/\s+/g, " ").trim()
   if (flat.length <= max) return flat
+  const sentence = flat.slice(0, max).match(/^.*[.!?](?=\s)/)?.[0]
+  if (sentence && sentence.length >= 70) return sentence
   const cut = flat.slice(0, max - 1)
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.·—-]+$/, "")}…`
 }

@@ -27,7 +27,7 @@ const decode = (s) => s.replace(/&(amp|quot|lt|gt|#x27|#39);/g, (_, e) => ({amp:
 const descriptionOf = (html) => decode(attr(html, /<meta name="description" content="([^"]*)"/) ?? "")
 const jsonLdOf = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
   .map((m) => JSON.parse(m[1]))
-const typesIn = (docs) => docs.flatMap((d) => d["@graph"] ?? [d]).map((n) => n["@type"])
+const typesIn = (docs) => docs.flatMap((d) => d["@graph"] ?? [d]).flatMap((n) => [n["@type"]].flat())
 const local = (url) => url.replace(site, "") || "/"
 
 const htmlPage = async (path, expectTypes) => {
