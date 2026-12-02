@@ -1,12 +1,13 @@
 import styles from "@/components/standalonePages/portfolioPro/pro.module.css";
 import {Avatar} from "@/components/standalonePages/portfolioPro/avatar";
-import {MainText} from "@/components/standalonePages/portfolioPro/mainText";
+import {MainText, sectionsOf} from "@/components/standalonePages/portfolioPro/mainText";
 import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import Link from "next/link";
 import {asPerson, PersonEducation, PersonFacts} from "@/components/standalonePages/portfolioPro/personSections";
 import {orderedGroups, tagGroupClass} from "@/components/standalonePages/portfolioPro/tags";
 import {cls} from "@/util/misc";
 import {RelatedItem} from "@/util/portfolio";
+import {org} from "@/util/site";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
 
@@ -103,8 +104,9 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                     <Avatar src={r.icon} name={r.title} size={'sm'} kind={'project'}/>
                     <span className={styles.relatedRowText}>
                       <span className={styles.relatedRowTitle}>{r.title}</span>
-                      {r.subtitle ? <span className={styles.relatedRowSub}>{r.subtitle}</span> : null}
+                      {r.subtitle ? <span className={styles.relatedRowSub}>{keepArrows(r.subtitle)}</span> : null}
                     </span>
+                    <span className={styles.rowArrow} aria-hidden={true}>→</span>
                   </Link>
                 ))}
               </div>
@@ -116,14 +118,14 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
               <div className={styles.mainLinks}>
                 {item.links.map((l) => (
                   <a className={styles.asideLink} key={l.url} href={l.url} target="_blank" rel="noreferrer noopener">
-                    {l.text || l.url}
+                    {l.text || l.url} ↗
                   </a>
                 ))}
               </div>
             </>
           ) : null}
           {target === 'projects' ? (
-            <WorkWithUs title={"Need something like this?"} text={"Tell us what you are building and where it stands today. The people who did this work reply directly."}/>
+            <WorkWithUs title={"Need something like this?"} text={org.contactBrief}/>
           ) : null}
         </article>
 
@@ -144,6 +146,17 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                 ))}
               </div>
             </div>
+          ) : null}
+          {/* A long write-up gets a contents list; the aside is sticky, so it stays in reach. */}
+          {!person && item.mainText && sectionsOf(item.mainText).length >= 4 ? (
+            <nav className={cls(styles.asideBlock, styles.asideContents)} aria-label={"On this page"}>
+              <h2 className={styles.asideHead}>On this page</h2>
+              <ol className={styles.contents}>
+                {sectionsOf(item.mainText).map((s) => (
+                  <li key={s.id}><a href={`#${s.id}`}>{s.label.replace(/^\d+\s*·\s*/, "")}</a></li>
+                ))}
+              </ol>
+            </nav>
           ) : null}
           {tagGroups.map(([group, values]) => (
             <div className={styles.asideBlock} key={group}>

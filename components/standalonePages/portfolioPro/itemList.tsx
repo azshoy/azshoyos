@@ -32,7 +32,8 @@ const coverImage = (item: IDdAndKeyWorded) => {
 
 const workTags = (tags: {[key: string]: string[]} = {}) => {
   const {interests, ...work} = tags
-  return Object.values(work).some((v) => v && v.length > 0) ? work : {interests: interests ?? []}
+  void interests
+  return work
 }
 
 export const ItemList = ({items, target, title, lede}: ItemListProps) => {
@@ -162,10 +163,7 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               </div>
             ) : null}
             <div className={cls(styles.cardHead, target === 'people' ? styles.cardHeadTop : '')}>
-              {/* A logo-only project already shows its logo as the cover. */}
-              {target === 'people' || coverImage(item)
-                ? <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
-                : null}
+              <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
               <div>
                 <div className={styles.cardTitle}>
                   <Link className={styles.cardLink} href={itemPath(target, item)}>{item.title}</Link>
@@ -176,7 +174,7 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
             {item.description ? <p className={styles.cardBody}>{item.description}</p> : null}
             {/* Lists compare people on what they work with; interests stay on the profile. */}
             <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
-            {target === 'projects' ? <span className={styles.cardCta} aria-hidden={true}>Read case study →</span> : null}
+            <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study →" : "View profile →"}</span>
           </div>
         ))}
       </div>

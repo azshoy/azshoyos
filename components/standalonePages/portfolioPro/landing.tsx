@@ -3,6 +3,10 @@ import Link from "next/link";
 import {CopyValue} from "@/components/standalonePages/portfolioPro/copyValue";
 import {org} from "@/util/site";
 import {MailIcon} from "@/components/standalonePages/portfolioPro/layout";
+import {Avatar} from "@/components/standalonePages/portfolioPro/avatar";
+import {keepArrows} from "@/components/standalonePages/portfolioPro/itemDetail";
+import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
+import {RelatedItem} from "@/util/portfolio";
 
 
 const Arrow = () => (
@@ -20,13 +24,13 @@ const Count = ({n, singular, plural}: {n: number, singular: string, plural: stri
 export type ServiceProof = {name: string, detail: string, proof: {label: string, ariaLabel: string, href: string, external: boolean}}
 
 type LandingProps = {
-  projectCount: number
+  caseStudies: RelatedItem[]
   peopleCount: number
   services: ServiceProof[]
   howWeWork: string
 }
 
-export const Landing = ({projectCount, peopleCount, services, howWeWork}: LandingProps) => {
+export const Landing = ({caseStudies, peopleCount, services, howWeWork}: LandingProps) => {
 
   return (
     <div className={styles.landing}>
@@ -40,19 +44,26 @@ export const Landing = ({projectCount, peopleCount, services, howWeWork}: Landin
         <CopyValue value={org.telephone} label={"phone number"}/>
       </div>
 
-      <div className={styles.landingChoices}>
-        <Link className={styles.landingCard} href={"/portfolio/projects"}>
-          <span className={styles.landingCardTitle}>Projects <Arrow/></span>
-          <span className={styles.landingCardText}>What we have built, and how it was engineered.</span>
-          <Count n={projectCount} singular={"case study"} plural={"case studies"}/>
-        </Link>
-
-        <Link className={styles.landingCard} href={"/portfolio/people"}>
-          <span className={styles.landingCardTitle}>People <Arrow/></span>
-          <span className={styles.landingCardText}>The engineers and designers who do the work.</span>
-          <Count n={peopleCount} singular={"person"} plural={"people"}/>
-        </Link>
-      </div>
+      {/* The proof, one click from the first screen: every case study, then the team. */}
+      <section className={styles.selectedWork} aria-labelledby={"work-title"}>
+        <h2 id={"work-title"} className={styles.sectionHeading}>Selected work</h2>
+        <div className={styles.landingChoices}>
+          {caseStudies.map((c) => (
+            <Link className={styles.landingCard} href={c.href} key={c.id}>
+              <Avatar src={c.icon} name={c.title} size={'sm'} kind={'project'}/>
+              <span className={styles.landingCardTitle}>{c.title}</span>
+              {c.subtitle ? <span className={styles.landingCardText}>{keepArrows(c.subtitle)}</span> : null}
+              <span className={styles.landingCardMore}>Read case study <Arrow/></span>
+            </Link>
+          ))}
+          <Link className={styles.landingCard} href={"/portfolio/people"}>
+            <span className={styles.landingCardTitle}>The team</span>
+            <span className={styles.landingCardText}>The engineers and designers who do the work.</span>
+            <Count n={peopleCount} singular={"person"} plural={"people"}/>
+            <span className={styles.landingCardMore}>Meet the people <Arrow/></span>
+          </Link>
+        </div>
+      </section>
 
       {services.length > 0 ? (
         <section className={styles.services} aria-labelledby={"services-title"}>
@@ -71,6 +82,8 @@ export const Landing = ({projectCount, peopleCount, services, howWeWork}: Landin
           <p className={styles.serviceNote}>{howWeWork}</p>
         </section>
       ) : null}
+
+      <WorkWithUs text={org.contactBrief}/>
     </div>
   )
 }

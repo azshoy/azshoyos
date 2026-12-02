@@ -208,7 +208,6 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 52rem;
   padding: 3rem 0 2rem;
   animation: rise 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
@@ -318,7 +317,11 @@
 /* "What we do" on /portfolio: each service with the page that proves it. */
 .services {
   width: 100%;
-  margin-top: 2.75rem;
+  margin-top: 3.5rem;
+}
+
+.landing .workWithUs {
+  width: 100%;
 }
 
 .serviceList {
@@ -337,6 +340,7 @@
 }
 
 .serviceName {
+  grid-row: span 2;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -369,6 +373,7 @@
 
 @media (max-width: 40rem) {
   .serviceItem { grid-template-columns: minmax(0, 1fr); }
+  .serviceName { grid-row: auto; }
   .page a.serviceProof { grid-column: 1; }
 }
 
@@ -422,6 +427,14 @@
 
 .page a.contactLink:hover {
   text-decoration-color: var(--pro-accent);
+}
+
+.selectedWork {
+  width: 100%;
+}
+
+.selectedWork .sectionHeading {
+  margin-top: 0;
 }
 
 .landingChoices {
@@ -484,6 +497,19 @@
   color: var(--pro-muted);
   font-size: 0.92rem;
 }
+
+.landingCardMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: var(--pro-accent);
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+
+.landingCardMore .landingArrow { color: currentColor; }
 
 .landingCount {
   margin-top: 0.35rem;
@@ -1015,13 +1041,34 @@
   gap: 0.55rem;
 }
 
+/* Same voice as the section headings in the main column, one step smaller. */
 .asideHead {
-  color: var(--pro-faint);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  color: var(--pro-text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+.contents {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-left: 1.2rem;
+  color: var(--pro-faint);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.page .contents a {
+  color: var(--pro-muted);
+  transition: color var(--pro-motion);
+}
+
+.page .contents a:hover { color: var(--pro-accent); }
+
+/* Headings jumped to from the contents list clear the sticky header. */
+.article [id] { scroll-margin-top: 5.5rem; }
 
 .page a.asideLink {
   color: var(--pro-accent);
@@ -1373,6 +1420,7 @@
     border-bottom: 1px solid var(--pro-border);
   }
   .asideTeam { display: none; }
+  .asideContents { display: none; }
 }
 
 @media (max-width: 40rem) {

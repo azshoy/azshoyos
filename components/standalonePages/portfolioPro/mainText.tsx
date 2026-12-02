@@ -2,6 +2,7 @@ import styles from "@/components/standalonePages/portfolioPro/pro.module.css";
 import {ZoomImage} from "@/components/standalonePages/portfolioPro/zoomImage";
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {ReactNode} from "react";
+import {slugify} from "@/util/slug";
 
 
 type MainTextProps = {
@@ -17,6 +18,11 @@ export const partHeading = /^PART\s+\d+\s*·/i
 // Section headings are written in caps in the project data ("SCOPE", "3 · CORRECTNESS...").
 export const isSectionHeading = (line: string) =>
   line.length < 70 && /[A-Z]/.test(line) && line === line.toUpperCase() && !/[.?!]$/.test(line)
+
+// The section headings of a write-up, for the contents list beside it.
+export const sectionsOf = (text: string) => text.split("\n").map((l) => l.trim())
+  .filter((l) => l && !imageToken.test(l) && !partHeading.test(l) && isSectionHeading(l))
+  .map((l) => ({id: slugify(l), label: l}))
 
 // The API returns image paths relative to its own origin.
 const absolute = (src: string) => src.startsWith("http") ? src : `${portfolioAPIURL}${src}`
@@ -70,7 +76,7 @@ export const MainText = ({text, images = {}, lede, skipFirstParagraph = false}: 
     }
 
     if (isSectionHeading(line)) {
-      blocks.push(<SectionHeading className={styles.sectionHeading} key={i}>{line}</SectionHeading>)
+      blocks.push(<SectionHeading className={styles.sectionHeading} id={slugify(line)} key={i}>{line}</SectionHeading>)
       return
     }
 
