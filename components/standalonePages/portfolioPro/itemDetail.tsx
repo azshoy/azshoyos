@@ -27,7 +27,8 @@ type ItemDetailProps = {
 }
 
 // "2024 → present" should never break with the arrow orphaned at a line end.
-export const keepArrows = (text: string) => text.replace(/ → /g, "\u00a0→\u00a0")
+// A "·" separator keeps to the segment after it, so a line never ends on one.
+export const keepArrows = (text: string) => text.replace(/ → /g, "\u00a0→\u00a0").replace(/ · /g, " ·\u00a0")
 
 const backLabel = {projects: "Back to projects", people: "Back to people"}
 

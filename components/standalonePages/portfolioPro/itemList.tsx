@@ -10,7 +10,8 @@ import {useRouter} from "next/router";
 import {CSSProperties, useEffect, useMemo, useRef, useState} from "react";
 import {itemPath} from "@/util/portfolio";
 import {keepArrows} from "@/components/standalonePages/portfolioPro/itemDetail";
-import {isPlayfulRole} from "@/util/site";
+import {isPlayfulRole, org} from "@/util/site";
+import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
 
 type ItemListProps = {
@@ -190,6 +191,12 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
           </div>
         ))}
       </div>
+      {/* After comparing the work, the next step is a conversation. */}
+      {target === 'projects' && all.length > 0 ? (
+        <div className={styles.listClose}>
+          <WorkWithUs title={"Need something like this?"} text={org.contactBrief}/>
+        </div>
+      ) : null}
     </>
   )
 }
