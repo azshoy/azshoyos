@@ -37,6 +37,8 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   return {
     props: {caseStudies: Object.values(projects).map((p) => ({
         id: p.id, title: p.title, subtitle: p.subtitle ?? null, icon: p.icon, href: itemPath('projects', p),
+        // The first sentence of the card summary on /projects: a reason to click.
+        summary: firstSentence(p.description),
       })),
       team: Object.values(people).map((p) => ({
         id: p.id, title: p.title, subtitle: p.subtitle ?? null, icon: p.icon, href: itemPath('people', p),
@@ -46,5 +48,8 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     revalidate: 300,
   }
 }
+
+const firstSentence = (text?: string | null) =>
+  text ? (text.replace(/\s+/g, " ").trim().match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text) : null
 
 export default ProLanding

@@ -317,6 +317,7 @@
 /* "What we do" on /portfolio: each service with the page that proves it. */
 .services {
   width: 100%;
+  max-width: 62rem;
   margin-top: 3rem;
 }
 
@@ -1072,9 +1073,9 @@
   display: grid;
   /* The article stops at its measure, so the aside sits beside the text
      rather than across an empty gutter. */
-  grid-template-columns: minmax(0, var(--pro-measure)) 15rem;
-  justify-content: space-between;
-  gap: 3rem;
+  grid-template-columns: minmax(0, var(--pro-measure)) 20rem;
+  justify-content: start;
+  gap: 4.5rem;
   align-items: start;
   padding-top: 2rem;
 }
@@ -1524,9 +1525,9 @@ h3.articleHeading { font-size: 1.1rem; margin-top: 2rem; }
    shows on the first screen; roles are one tap away. */
 @media (max-width: 40rem) {
   .teamStrip { padding: 0.9rem 0; gap: 0.5rem; }
-  .teamStripRow { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .page a.teamChip { padding: 0.2rem 0.6rem 0.2rem 0.2rem; border-radius: 999px; font-size: 0.85rem; }
-  .teamChip .relatedRowSub { display: none; }
+  .teamStripRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .page a.teamChip { padding: 0.3rem 0.5rem 0.3rem 0.3rem; font-size: 0.82rem; font-weight: 500; }
+  .teamChip .relatedRowSub { font-size: 0.72rem; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .teamChip .avatar, .teamChip .avatarSlot { width: 1.5rem; height: 1.5rem; }
   .teamChip .rowArrow { display: none; }
 }
@@ -1551,4 +1552,63 @@ h3.articleHeading { font-size: 1.1rem; margin-top: 2rem; }
   .detailTitle { font-size: 1.5rem; }
   .detailHead { gap: 1rem; }
   .zoom { padding: 0.75rem; }
+}
+
+/* ---------- round 5 ---------- */
+
+.landingCardSummary {
+  color: var(--pro-text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mobileContents {
+  display: none;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--pro-border);
+}
+
+.mobileContents summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mobileContents .contents {
+  padding-top: 0.6rem;
+  font-size: 0.92rem;
+  gap: 0.5rem;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--pro-faint);
+  font-size: 0.78rem;
+}
+
+.legendKey {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  margin-left: 0.4rem;
+}
+
+.legendKey.tagSkills { background-color: var(--pro-tag-skills); }
+.legendKey.tagStack { background-color: var(--pro-tag-stack); }
+.legendKey.tagInterests { background-color: var(--pro-tag-interests); }
+
+@media (max-width: 60rem) {
+  .mobileContents { display: block; }
+}
+
+@media (max-width: 40rem) {
+  .teamChip .relatedRowTitle { font-size: 0.85rem; font-weight: 600; }
 }

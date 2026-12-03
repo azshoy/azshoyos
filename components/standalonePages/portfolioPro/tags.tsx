@@ -35,6 +35,8 @@ const groupClasses: {[key: string]: string} = {
   interests: styles.tagInterests,
 }
 
+const groupNames: {[key: string]: string} = {skills: 'Skill', stack: 'Stack', interests: 'Interest'}
+
 export const tagGroupClass = (group: string) => groupClasses[group] ?? ''
 
 export const TagList = ({tags, limit, onSelect, active, more = true}: TagListProps) => {
@@ -54,7 +56,7 @@ export const TagList = ({tags, limit, onSelect, active, more = true}: TagListPro
           key={t.value}
           type={"button"}
           aria-pressed={t.value === active}
-          title={t.value === active ? `Show all again` : `Show only those tagged ${t.value}`}
+          title={t.value === active ? `Show all again` : `${groupNames[t.group] ?? 'Tag'}: show only those tagged ${t.value}`}
           onClick={() => onSelect(t.value)}
         >{t.value}</button>
       ) : (

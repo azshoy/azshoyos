@@ -14,7 +14,7 @@ import {RelatedItem} from "@/util/portfolio";
 export type ServiceProof = {name: string, detail: string, proof: {label: string, ariaLabel: string, href: string, external: boolean}}
 
 type LandingProps = {
-  caseStudies: RelatedItem[]
+  caseStudies: (RelatedItem & {summary?: string | null})[]
   team: RelatedItem[]
   services: ServiceProof[]
 }
@@ -42,6 +42,7 @@ export const Landing = ({caseStudies, team, services}: LandingProps) => {
               <Avatar src={c.icon} name={c.title} size={'sm'} kind={'project'}/>
               <span className={styles.landingCardTitle}>{c.title}</span>
               {c.subtitle ? <span className={styles.landingCardText}>{keepArrows(c.subtitle)}</span> : null}
+              {c.summary ? <span className={styles.landingCardSummary}>{c.summary}</span> : null}
               <span className={styles.landingCardMore}>Read case study →</span>
             </Link>
           ))}

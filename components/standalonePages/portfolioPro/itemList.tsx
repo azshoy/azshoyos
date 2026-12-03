@@ -122,6 +122,14 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               </svg>
             </button>
           </div>
+          {/* The chip colours, named once, since cards mix the groups in one row. */}
+          {target === 'people' ? (
+            <span className={styles.legend} aria-hidden={true}>
+              <span className={cls(styles.legendKey, styles.tagSkills)}/>Skill
+              <span className={cls(styles.legendKey, styles.tagStack)}/>Stack
+              <span className={cls(styles.legendKey, styles.tagInterests)}/>Interest
+            </span>
+          ) : null}
           <span className={styles.count}>{all.length > 0 ? `${shown.length} of ${all.length}` : "\u00a0"}</span>
         </div>
       ) : null}
@@ -165,9 +173,7 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               </div>
             ) : null}
             <div className={cls(styles.cardHead, target === 'people' ? styles.cardHeadTop : '')}>
-              {target === 'people' || coverImage(item)
-                ? <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
-                : null}
+              <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
               <div>
                 <div className={styles.cardTitle}>
                   <Link className={styles.cardLink} href={itemPath(target, item)}>{item.title}</Link>

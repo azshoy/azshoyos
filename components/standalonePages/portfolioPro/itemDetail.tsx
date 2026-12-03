@@ -56,7 +56,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
           <h1 className={styles.detailTitle}>{item.title}</h1>
           {item.subtitle ? <p className={styles.detailSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}>{keepArrows(item.subtitle)}</p> : null}
           {item.alternateTitle ? (
-            <p className={styles.handle}>Handle <span className={styles.nickChip}>{item.alternateTitle}</span></p>
+            <p className={styles.handle}>Handle: {item.alternateTitle}</p>
           ) : null}
           {person?.contact?.email ? (
             <a className={cls(styles.primaryButton, styles.headButton)} href={`mailto:${person.contact.email}`}>
@@ -85,6 +85,18 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
             ))}
           </div>
         </div>
+      ) : null}
+
+      {/* The aside's contents list, for screens where the aside has dropped below the article. */}
+      {!person && item.mainText && sectionsOf(item.mainText).length >= 4 ? (
+        <details className={styles.mobileContents}>
+          <summary>On this page</summary>
+          <ul className={styles.contents}>
+            {sectionsOf(item.mainText).map((s) => (
+              <li key={s.id}><a href={`#${s.id}`}>{s.label}</a></li>
+            ))}
+          </ul>
+        </details>
       ) : null}
 
       <div className={styles.detailBody}>
