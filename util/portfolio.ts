@@ -4,6 +4,7 @@ import {fetchPeople} from "@/components/standalonePages/portfolio/data/people";
 import {IDdAndKeyWorded, ItemDict} from "@/components/standalonePages/portfolio/types";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {slugOf} from "@/util/slug";
+import {playfulSentences} from "@/util/site";
 
 
 // Server-side access to the portfolio API for pages, sitemap, llms.txt and the
@@ -54,8 +55,16 @@ export const itemPath = (target: Target, item: {title: string, slug?: string}) =
 export const resolveItem = (items: ItemDict, segment: string): {item?: ItemDict[string], redirect?: string} => {
   const bySlug = Object.values(items).find((it) => slugOf(it) === segment)
   if (bySlug) return {item: bySlug}
+  // Slugs are lower case; a hand-typed "Defi-Protocol-…" moves to the real one.
+  const lower = segment.toLowerCase()
+  const byLower = lower !== segment ? Object.values(items).find((it) => slugOf(it) === lower) : undefined
+  if (byLower) return {item: byLower, redirect: slugOf(byLower)}
   return items[segment] ? {item: items[segment], redirect: slugOf(items[segment])} : {}
 }
+
+// The person whose job title names a role, as proof for a service line.
+export const personWithRole = (people: ItemDict, role: string) =>
+  Object.values(people).find((p) => (p.subtitle ?? "").toLowerCase().includes(role.toLowerCase()))
 
 export type RelatedItem = {
   id: string
@@ -88,7 +97,14 @@ export const summaryOf = (item: ItemDict[string], sentences = 2) => {
   const pitch = asPerson(item)?.pitch
   if (!pitch) return item.description ?? item.subtitle ?? ""
   const all = pitch.replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]+["”]?/g) ?? [pitch]
-  const informative = (s: string) => !/^\s*["“]/.test(s) && s.trim().split(" ").length >= 7
-  const start = Math.max(0, all.findIndex(informative))
-  return all.slice(start, start + sentences).join(" ").trim()
+  const plain = (s: string) => !/^\s*["“]/.test(s) && s.trim().split(" ").length >= 7 && !playfulSentences.some((re) => re.test(s))
+  const kept = all.filter(plain).slice(0, sentences).map((s) => s.trim())
+  if (kept.length) return kept.join(" ")
+  // Nothing plain left in the bio: say what they work with, from their tags.
+  const work = Object.entries(item.tags ?? {}).filter(([g]) => g !== 'interests').flatMap(([, v]) => v ?? [])
+  return work.length ? `Works with ${work.slice(0, 6).join(", ")}.` : ""
 }
+
+// Tags that describe work, not hobbies: what machine-readable text lists as skills.
+export const workTagsOf = (item: ItemDict[string]) =>
+  Object.entries(item.tags ?? {}).filter(([g]) => g !== 'interests').flatMap(([, v]) => v ?? []).filter(Boolean)

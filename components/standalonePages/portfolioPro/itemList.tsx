@@ -9,6 +9,9 @@ import Link from "next/link";
 import {useRouter} from "next/router";
 import {CSSProperties, useEffect, useMemo, useRef, useState} from "react";
 import {itemPath} from "@/util/portfolio";
+import {MetaText} from "@/components/standalonePages/portfolioPro/itemDetail";
+import {isPlayfulRole, org} from "@/util/site";
+import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
 
 type ItemListProps = {
@@ -27,6 +30,14 @@ const coverImage = (item: IDdAndKeyWorded) => {
   const src = (token && images[token]) || Object.values(images)[0]
   if (!src) return undefined
   return src.startsWith("http") ? src : `${portfolioAPIURL}${src}`
+}
+
+// Lists compare people on what they work with; interests stay on the profile,
+// even when that leaves a card with no chips.
+const workTags = (tags: {[key: string]: string[]} = {}) => {
+  const {interests, ...work} = tags
+  void interests
+  return work
 }
 
 export const ItemList = ({items, target, title, lede}: ItemListProps) => {
@@ -96,7 +107,7 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && query) clearFilter()
               }}
-              placeholder={`Filter ${target}…`}
+              placeholder={`Filter ${target}, or pick a tag…`}
               aria-label={`Filter ${target}`}
               disabled={all.length === 0}
             />
@@ -113,6 +124,14 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               </svg>
             </button>
           </div>
+          {/* The chip colours, named once, since cards mix the groups in one row. */}
+          {target === 'people' ? (
+            <span className={styles.legend} aria-hidden={true}>
+              <span className={cls(styles.legendKey, styles.tagSkills)}/>Skill
+              <span className={cls(styles.legendKey, styles.tagStack)}/>Stack
+              <span className={cls(styles.legendKey, styles.tagInterests)}/>Interest
+            </span>
+          ) : null}
           <span className={styles.count}>{all.length > 0 ? `${shown.length} of ${all.length}` : "\u00a0"}</span>
         </div>
       ) : null}
@@ -137,12 +156,12 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
                 {coverImage(item) ? (
                   // Vector covers skip the optimizer, which refuses SVG.
                   coverImage(item)!.split("?")[0].endsWith(".svg") ? (
-                    <img className={styles.cardCoverImage} src={coverImage(item)} alt="" loading="lazy"/>
+                    <img className={styles.cardCoverImage} src={coverImage(item)} alt={`Screenshot from ${item.title}`} loading="lazy"/>
                   ) : (
                     <Image
                       className={styles.cardCoverImage}
                       src={coverImage(item)!}
-                      alt=""
+                      alt={`Screenshot from ${item.title}`}
                       fill={true}
                       sizes={"(max-width: 40rem) 100vw, 21rem"}
                       loading="lazy"
@@ -155,20 +174,30 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
                 )}
               </div>
             ) : null}
-            <div className={styles.cardHead}>
+            <div className={cls(styles.cardHead, target === 'people' ? styles.cardHeadTop : '')}>
               <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
               <div>
                 <div className={styles.cardTitle}>
                   <Link className={styles.cardLink} href={itemPath(target, item)}>{item.title}</Link>
                 </div>
-                {item.subtitle ? <div className={styles.cardSubtitle}>{item.subtitle}</div> : null}
+                {item.subtitle ? <div className={styles.cardSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}><MetaText text={item.subtitle}/></div> : null}
               </div>
             </div>
-            {item.description ? <p className={styles.cardBody}>{item.description}</p> : null}
-            <TagList tags={item.tags} limit={3} onSelect={selectTag} active={tag}/>
+            {/* People's one-liners are written for people; search snippets use the bio. */}
+            {item.description ? <p className={styles.cardBody} data-nosnippet={target === 'people' || undefined}>{item.description}</p> : null}
+            <div className={styles.cardFoot}>
+                            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={target === 'people'} total={target === 'people' ? Object.values(item.tags ?? {}).flat().length : undefined} onSelect={selectTag} active={tag}/>
+              <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study" : "View profile"} →</span>
+            </div>
           </div>
         ))}
       </div>
+      {/* After comparing the work, the next step is a conversation. */}
+      {all.length > 0 ? (
+        <div className={styles.listClose}>
+          <WorkWithUs title={target === 'projects' ? "Need something like this?" : "Work with us"} text={org.contactBrief}/>
+        </div>
+      ) : null}
     </>
   )
 }

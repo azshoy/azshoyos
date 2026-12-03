@@ -1,3 +1,4 @@
+import {org} from "@/util/site";
 import {ProLayout} from "@/components/standalonePages/portfolioPro/layout";
 import {ItemList} from "@/components/standalonePages/portfolioPro/itemList";
 import {ItemDict} from "@/components/standalonePages/portfolio/types";
@@ -18,7 +19,7 @@ const ProPeople = ({people}: {people: ItemDict}) => (
     jsonLd={listGraph('people', people, title, description)}
     markdownPath={"/portfolio/people.md"}
   >
-    <ItemList items={people} target={'people'} title={"People"} lede={"The engineers and designers who do the work."}/>
+    <ItemList items={people} target={'people'} title={"People"} lede={`The engineers and designers who do the work. ${org.network}`}/>
   </ProLayout>
 )
 

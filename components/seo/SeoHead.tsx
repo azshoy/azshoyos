@@ -14,10 +14,11 @@ type SeoHeadProps = {
   markdownPath?: string
   image?: string
   noindex?: boolean
+  ogType?: 'website' | 'article' | 'profile'
 }
 
 // Everything robots and agents read from <head>. The pages own what people see.
-export const SeoHead = ({title, description, jsonLd, markdownPath, image, noindex}: SeoHeadProps) => {
+export const SeoHead = ({title, description, jsonLd, markdownPath, image, noindex, ogType = 'website'}: SeoHeadProps) => {
   // Query strings (?tag=) and fragments all canonicalise to the bare path.
   const canonical = absoluteUrl(useRouter().asPath.split(/[?#]/)[0])
   const summary = clip(description)
@@ -32,7 +33,7 @@ export const SeoHead = ({title, description, jsonLd, markdownPath, image, noinde
       <meta property="og:url" content={canonical}/>
       <meta property="og:title" content={title}/>
       <meta property="og:description" content={summary}/>
-      <meta property="og:type" content="website"/>
+      <meta property="og:type" content={ogType}/>
       <meta property="og:site_name" content={org.name}/>
       <meta property="og:locale" content="en_GB"/>
       <meta property="og:image" content={ogImage}/>
