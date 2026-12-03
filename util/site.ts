@@ -118,5 +118,9 @@ const plainRoles: {[apiTitle: string]: string} = {
 
 export const plainRole = (title?: string | null) => (title ? plainRoles[title.trim()] ?? title : title) ?? undefined
 
+// Bio sentences in the portfolio API that are jokes. People read them on the
+// profile; machine-readable text (meta, JSON-LD, llms.txt, .md) leaves them out.
+export const playfulSentences = [/Generalman Jantunen/i, /Too much volunteering/i, /fewer LLMs, more coffee/i]
+
 // True when the card title or one-liner is written for people, not machines.
 export const isPlayfulRole = (title?: string | null) => !!title && title.trim() in plainRoles

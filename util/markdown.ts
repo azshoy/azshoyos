@@ -3,7 +3,7 @@ import {imageToken, isSectionHeading, listParts, partHeading} from "@/components
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {absoluteUrl, org, plainRole, Service, services} from "@/util/site";
-import {itemPath, personWithRole, Portfolio, RelatedItem, summaryOf, teamOf} from "@/util/portfolio";
+import {itemPath, personWithRole, Portfolio, RelatedItem, summaryOf, teamOf, workTagsOf} from "@/util/portfolio";
 
 
 // Markdown for AI assistants and coding agents: /llms.txt (https://llmstxt.org),
@@ -59,7 +59,7 @@ const header = (data: Portfolio) => [
   `- Company: ${org.legalName}, business ID (Y-tunnus) ${org.businessId}, founded ${org.foundingDate}, ${org.address.addressLocality}, Finland`,
   `- Website: ${absoluteUrl("/")} (the brand is az.sh; the website is azsh.fi)`,
   `- Contact: ${org.email}, ${org.telephone}`,
-  `- Team: ${Object.keys(data.people).length} engineers, designers and writers in ${org.locations.join(" and ")}. ${org.network}`,
+  `- People: ${Object.keys(data.people).length} engineers, designers and writers listed on this site, in ${org.locations.join(" and ")}. ${org.network}`,
   `- Company profiles: ${org.sameAs.join(", ")}`,
   `- Source code of this site: ${org.repository}`,
   `- Content: built from the live portfolio API; case studies carry no publication dates yet`,
@@ -77,8 +77,14 @@ const header = (data: Portfolio) => [
   "",
 ]
 
+// "Role. Bio sentence.", without repeating the role when the bio opens with it.
+const personSummary = (p: Item) => {
+  const role = plainRole(p.subtitle), bio = summaryOf(p, 1)
+  return role && !bio.toLowerCase().startsWith(role.toLowerCase()) ? [role, bio].filter(Boolean).join(". ") : bio || role || ""
+}
+
 const personLine = (p: Item) =>
-  `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline([plainRole(p.subtitle), summaryOf(p, 1)].filter(Boolean).join(". "))}`
+  `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline(personSummary(p))}`
 
 export const llmsTxt = (data: Portfolio) => [
   ...header(data),
@@ -127,7 +133,7 @@ export const projectMarkdown = (p: Item, team: RelatedItem[], level = 1) => {
     "",
     p.description ? `> ${inline(p.description)}` : "",
     "",
-    team.length ? `Team: ${team.map((t) => link(t.title, t.href)).join(", ")}` : "",
+    team.length ? `Team: ${team.map((t) => `${link(t.title, t.href)}${plainRole(t.subtitle) ? ` (${inline(plainRole(t.subtitle)!)})` : ""}`).join(", ")}` : "",
     `Tags: ${Object.values(p.tags ?? {}).flat().join(", ")}`,
     `Source: ${absoluteUrl(path)}`,
     "",
@@ -150,7 +156,8 @@ export const personMarkdown = (p: Item, worksOn: RelatedItem[]) => {
     "",
     person?.contact?.location?.length ? `- Based in: ${person.contact.location.join(", ")}, Finland` : "",
     person?.languages?.length ? `- Languages: ${person.languages.join(", ")}` : "",
-    `- Skills: ${Object.values(p.tags ?? {}).flat().join(", ")}`,
+    `- Skills: ${workTagsOf(p).join(", ")}`,
+    person?.contact?.email ? `- Email: ${person.contact.email}` : "",
     ...(person?.education ?? []).map((e) => `- Education: ${[e.degree, e.institute, e.year].filter(Boolean).join(", ")}${e.graduated ? "" : " (in progress)"}`),
     ...(p.links ?? []).map((l) => `- ${inline(l.text || l.url)}: ${l.url}`),
     "",

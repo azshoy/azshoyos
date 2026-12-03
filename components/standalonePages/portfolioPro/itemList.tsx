@@ -32,11 +32,12 @@ const coverImage = (item: IDdAndKeyWorded) => {
   return src.startsWith("http") ? src : `${portfolioAPIURL}${src}`
 }
 
-// Lists compare people on what they work with. Someone with no work tags in
-// the API still gets their interests, rather than an empty card foot.
+// Lists compare people on what they work with; interests stay on the profile,
+// even when that leaves a card with no chips.
 const workTags = (tags: {[key: string]: string[]} = {}) => {
   const {interests, ...work} = tags
-  return Object.values(work).some((v) => v?.length) ? work : {interests: interests ?? []}
+  void interests
+  return work
 }
 
 export const ItemList = ({items, target, title, lede}: ItemListProps) => {
@@ -185,7 +186,7 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
             {/* People's one-liners are written for people; search snippets use the bio. */}
             {item.description ? <p className={styles.cardBody} data-nosnippet={target === 'people' || undefined}>{item.description}</p> : null}
             <div className={styles.cardFoot}>
-                            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={target === 'people'} onSelect={selectTag} active={tag}/>
+                            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={target === 'people'} total={target === 'people' ? Object.values(item.tags ?? {}).flat().length : undefined} onSelect={selectTag} active={tag}/>
               <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study" : "View profile"} →</span>
             </div>
           </div>

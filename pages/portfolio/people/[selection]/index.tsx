@@ -20,7 +20,10 @@ type Props = {people: ItemDict, id: string, related: RelatedItem[]}
 const ProPerson = ({people, id, related}: Props) => {
   const item = people[id]
   // Machine-readable text uses the bio, not the playful card one-liner.
-  const description = item ? `${[plainRole(item.subtitle), "az.sh"].filter(Boolean).join(" at ")}. ${summaryOf(item)}` : ""
+  // "Role at az.sh. Bio sentence." when it fits a search snippet; the bio alone when not.
+  const lead = item ? `${[plainRole(item.subtitle), "az.sh"].filter(Boolean).join(" at ")}.` : ""
+  const bio = item ? summaryOf(item, 1) : ""
+  const description = item ? (`${lead} ${bio}`.length <= 155 ? `${lead} ${bio}` : bio) : ""
   return (
     <ProLayout
       active={'people'}

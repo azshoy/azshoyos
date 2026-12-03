@@ -10,6 +10,8 @@ type TagListProps = {
   active?: string
   // Show "+N" for the tags left out.
   more?: boolean
+  // All the tags the item has, when `tags` is a subset (list cards leave out interests).
+  total?: number
 }
 
 export type TaggedValue = {value: string, group: string}
@@ -39,14 +41,14 @@ const groupNames: {[key: string]: string} = {skills: 'Skill', stack: 'Stack', in
 
 export const tagGroupClass = (group: string) => groupClasses[group] ?? ''
 
-export const TagList = ({tags, limit, onSelect, active, more = true}: TagListProps) => {
+export const TagList = ({tags, limit, onSelect, active, more = true, total}: TagListProps) => {
   const all = flattenTags(tags)
   if (all.length === 0) return null
   // The tag a card matched on has to be among the ones it shows, or the card
   // looks like it turned up in a filtered list for no reason.
   const ordered = active ? [...all].sort((a, b) => Number(b.value === active) - Number(a.value === active)) : all
   const shown = limit ? ordered.slice(0, limit) : ordered
-  const rest = all.length - shown.length
+  const rest = (total ?? all.length) - shown.length
 
   return (
     <div className={styles.tags}>

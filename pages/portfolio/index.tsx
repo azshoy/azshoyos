@@ -26,7 +26,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   const withProof: ServiceProof[] = services.map((s): ServiceProof => {
     const project = "project" in s.evidence ? projects[s.evidence.project] : undefined
     const person = "role" in s.evidence ? personWithRole(people, s.evidence.role) : undefined
-    const proof = project ? {label: `${project.title.split(/[:,]/)[0].trim()} case study`, href: itemPath('projects', project), external: false}
+    const proof = project ? {label: `${shortTitle(project.title)} case study`, href: itemPath('projects', project), external: false}
       : person ? {label: `${person.title}'s profile`, href: itemPath('people', person), external: false}
       : "url" in s.evidence ? {label: "This site's source code", href: s.evidence.url, external: true}
       : {label: "The team", href: "/portfolio/people", external: false}
@@ -48,6 +48,10 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     revalidate: 300,
   }
 }
+
+// "DeFi Protocol Engineering & Operations" → "DeFi Protocol Engineering": every
+// proof link in "What we do" reads at about the same length.
+const shortTitle = (title: string) => title.split(/[:,]/)[0].trim().split(" ").slice(0, 3).join(" ").replace(/\s*[&·-]$/, "")
 
 const firstSentence = (text?: string | null) =>
   text ? (text.replace(/\s+/g, " ").trim().match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text) : null

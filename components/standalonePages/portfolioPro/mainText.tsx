@@ -89,7 +89,13 @@ export const MainText = ({text, images = {}, lede, skipFirstParagraph = false}: 
     }
 
     if (isSectionHeading(line)) {
-      blocks.push(<SectionHeading className={styles.articleHeading} id={slugify(line)} key={i}>{headingCase(line)}</SectionHeading>)
+      // "1 · Cold-start takeover": the number in the muted colour, so the
+      // workstreams read as a sequence apart from the frame sections.
+      const heading = headingCase(line)
+      const numbered = heading.match(/^(\d+\s*·)\s*(.*)$/)
+      blocks.push(<SectionHeading className={styles.articleHeading} id={slugify(line)} key={i}>
+        {numbered ? <><span className={styles.headingNumber}>{numbered[1]}</span> {numbered[2]}</> : heading}
+      </SectionHeading>)
       return
     }
 

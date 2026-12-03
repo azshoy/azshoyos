@@ -87,7 +87,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                 <Avatar src={m.icon} name={m.title} size={'sm'} kind={'person'}/>
                 <span className={styles.relatedRowText}>
                   <span className={styles.relatedRowTitle}>{m.title}</span>
-                  {m.subtitle ? <span className={styles.relatedRowSub}>{m.subtitle}</span> : null}
+                  {m.subtitle ? <span className={styles.relatedRowSub} data-nosnippet={isPlayfulRole(m.subtitle) || undefined}>{m.subtitle}</span> : null}
                 </span>
                 <span className={styles.rowArrow} aria-hidden={true}>→</span>
               </Link>
@@ -167,7 +167,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                     <Avatar src={m.icon} name={m.title} size={'sm'} kind={'person'}/>
                     <span className={styles.relatedRowText}>
                       <span className={styles.relatedRowTitle}>{m.title}</span>
-                      {m.subtitle ? <span className={styles.relatedRowSub}>{m.subtitle}</span> : null}
+                      {m.subtitle ? <span className={styles.relatedRowSub} data-nosnippet={isPlayfulRole(m.subtitle) || undefined}>{m.subtitle}</span> : null}
                     </span>
                     <span className={styles.rowArrow} aria-hidden={true}>→</span>
                   </Link>
@@ -205,6 +205,11 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
 
       {/* After the tags on narrow screens too, so the page ends on the next step:
           more proof, then a conversation. */}
+      {target === 'people' ? (
+        <div className={styles.detailClose}>
+          <WorkWithUs title={"Work with us"} text={org.contactBrief}/>
+        </div>
+      ) : null}
       {target === 'projects' ? (
         <div className={styles.detailClose}>
           {Object.keys(items).length > 1 ? (

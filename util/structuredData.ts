@@ -63,7 +63,9 @@ export const organizationNode = (members: Member[] = []): Node => ({
   areaServed: [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}],
   sameAs: org.sameAs,
   knowsAbout: services.map((s) => s.name),
-  employee: members.length ? members.map((m) => ref(ids.person(m.url))) : undefined,
+  // `member`, not `employee`: the people listed include associates, and the
+  // trade register's headcount must not be contradicted.
+  member: members.length ? members.map((m) => ref(ids.person(m.url))) : undefined,
   makesOffer: services.map((s) => ({
     "@type": "Offer",
     itemOffered: {"@type": "Service", name: s.name, description: s.detail, provider: ref(ids.org)},
@@ -95,6 +97,7 @@ const orgStub = (): Node => ({
   email: org.email,
   telephone: org.telephone,
   address: {"@type": "PostalAddress", ...org.address},
+  sameAs: org.sameAs,
 })
 
 // Hand-typed profile links can carry raw "ä" and the like; emit them encoded.
@@ -237,7 +240,7 @@ export const projectGraph = (item: Item, description: string, team: RelatedItem[
       publisher: ref(ids.org),
       contributor: team.map((t) => {
         const personUrl = absoluteUrl(t.href)
-        return {"@type": "Person", "@id": ids.person(personUrl), name: t.title, url: personUrl}
+        return {"@type": "Person", "@id": ids.person(personUrl), name: t.title, jobTitle: plainRole(t.subtitle), url: personUrl}
       }),
     },
     crumbs(url, [portfolioCrumb, listCrumb('projects'), {name: item.title, path: itemPath('projects', item)}]),
