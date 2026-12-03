@@ -56,7 +56,7 @@ export const Landing = ({caseStudies, team, services}: LandingProps) => {
           </span>
           <span className={styles.teamBandText}>
             <span className={styles.landingCardTitle}>The team</span>
-            <span className={styles.landingCardText}>{team.length} engineers and designers who do the work</span>
+            <span className={styles.landingCardText}>{team.length} engineers and designers who do the work, plus specialists from our network</span>
           </span>
           <span className={styles.landingCardMore}>Meet the people →</span>
         </Link>

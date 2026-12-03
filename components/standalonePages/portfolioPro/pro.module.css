@@ -351,8 +351,8 @@
   flex: 1 1 14rem;
 }
 
-.teamBand .page a.headButton {
-  margin-top: 1rem;
+.page a.headButton {
+  margin-top: 1.1rem;
 }
 
 .landingCardMore {
@@ -364,15 +364,18 @@
   display: flex;
 }
 
-.avatarStack > * {
+/* Two classes, so it outranks .avatar and its size classes further down. */
+.avatarStack .avatar {
+  position: relative;
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 999px;
   border: 2px solid var(--pro-bg);
   margin-left: -0.55rem;
+  overflow: hidden;
 }
 
-.avatarStack > *:first-child { margin-left: 0; }
+.avatarStack .avatar:first-child { margin-left: 0; }
 
 .landing .workWithUs {
   width: 100%;
@@ -400,6 +403,7 @@
 }
 
 .serviceDetail {
+  max-width: 65ch;
   color: var(--pro-muted);
   font-size: 0.95rem;
   line-height: 1.5;
@@ -1066,7 +1070,10 @@
 
 .detailBody {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  /* The article stops at its measure, so the aside sits beside the text
+     rather than across an empty gutter. */
+  grid-template-columns: minmax(0, var(--pro-measure)) 15rem;
+  justify-content: space-between;
   gap: 3rem;
   align-items: start;
   padding-top: 2rem;
@@ -1511,6 +1518,17 @@ h3.articleHeading { font-size: 1.1rem; margin-top: 2rem; }
   }
   .asideTeam { display: none; }
   .asideContents { display: none; }
+}
+
+/* On a phone the team is names and faces in a wrap, so the summary still
+   shows on the first screen; roles are one tap away. */
+@media (max-width: 40rem) {
+  .teamStrip { padding: 0.9rem 0; gap: 0.5rem; }
+  .teamStripRow { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .page a.teamChip { padding: 0.2rem 0.6rem 0.2rem 0.2rem; border-radius: 999px; font-size: 0.85rem; }
+  .teamChip .relatedRowSub { display: none; }
+  .teamChip .avatar, .teamChip .avatarSlot { width: 1.5rem; height: 1.5rem; }
+  .teamChip .rowArrow { display: none; }
 }
 
 @media (max-width: 40rem) {

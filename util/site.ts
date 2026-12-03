@@ -26,6 +26,8 @@ export const org = {
   // Where the people in the portfolio API are based.
   locations: ["Oulu", "Helsinki"],
   github: "https://github.com/azshoy",
+  // Profiles that confirm the company exists (owner-verified, Dec 2026): the trade register and LinkedIn.
+  sameAs: ["https://tietopalvelu.ytj.fi/yritys/3474773-5", "https://www.linkedin.com/company/azsh-oy", "https://github.com/azshoy"],
   // This site's own public repository: the working example of an agent-ready codebase.
   repository: "https://github.com/azshoy/azshoyos",
   // Languages the team works in (the people pages in the portfolio API).
@@ -33,6 +35,8 @@ export const org = {
   // What an enquiry should say, for the contact blocks and the text layer.
   contactBrief: "Say what you are building, where it stands today (an idea, in development or live in production) and when you need help. "
     + "English or Finnish.",
+  // The people pages list the core team; the owner confirms (Dec 2026) that more specialists are on call.
+  network: "Beyond the people listed here, we work with a network of skilled specialists we can bring in when a project needs them.",
   logo: "/logo-512.png",
   ogImage: "/og.png",
   tagline: "Software engineering and design from Finland",
@@ -103,3 +107,16 @@ export const clip = (text: string, max = 155) => {
   const cut = flat.slice(0, max - 1)
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.·—-]+$/, "")}…`
 }
+
+// Some job titles in the portfolio API are in-jokes. People see them as written;
+// search engines and AI answers get a plain title, taken from the same person's
+// bio. Keyed by the API title, so a changed title passes through unchanged.
+const plainRoles: {[apiTitle: string]: string} = {
+  "The cook": "Developer and designer",
+  "Content Creator, Technical Writer, De-AI-fier": "Content creator and technical writer",
+}
+
+export const plainRole = (title?: string | null) => (title ? plainRoles[title.trim()] ?? title : title) ?? undefined
+
+// True when the card title or one-liner is written for people, not machines.
+export const isPlayfulRole = (title?: string | null) => !!title && title.trim() in plainRoles

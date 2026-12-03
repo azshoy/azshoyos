@@ -1,7 +1,7 @@
 import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
-import {absoluteUrl, org, services, siteUrl} from "@/util/site";
+import {absoluteUrl, org, plainRole, services, siteUrl} from "@/util/site";
 import {itemPath, RelatedItem, Target} from "@/util/portfolio";
 
 
@@ -28,7 +28,7 @@ const ref = (id: string) => ({"@id": id})
 // person's own page under the same @id.
 export type Member = {url: string, name: string, jobTitle?: string | null}
 const memberNode = (m: Member): Node => ({
-  "@type": "Person", "@id": ids.person(m.url), name: m.name, jobTitle: m.jobTitle ?? undefined, url: m.url, worksFor: ref(ids.org),
+  "@type": "Person", "@id": ids.person(m.url), name: m.name, jobTitle: plainRole(m.jobTitle), url: m.url, worksFor: ref(ids.org),
 })
 
 // People in the portfolio, as Person ids, so the company node lists its team.
@@ -43,7 +43,7 @@ export const organizationNode = (members: Member[] = []): Node => ({
   url: siteUrl,
   logo: {"@type": "ImageObject", url: absoluteUrl(org.logo), width: 512, height: 512},
   image: absoluteUrl(org.ogImage),
-  description: `${org.summary} ${org.howWeWork}`,
+  description: `${org.summary} ${org.howWeWork} ${org.network}`,
   slogan: org.tagline,
   foundingDate: org.foundingDate,
   identifier: {"@type": "PropertyValue", propertyID: "Y-tunnus (Finnish business ID)", value: org.businessId},
@@ -61,7 +61,7 @@ export const organizationNode = (members: Member[] = []): Node => ({
   address: {"@type": "PostalAddress", ...org.address},
   location: org.locations.map((name) => ({"@type": "Place", name: `${name}, Finland`})),
   areaServed: [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}],
-  sameAs: [org.github],
+  sameAs: org.sameAs,
   knowsAbout: services.map((s) => s.name),
   employee: members.length ? members.map((m) => ref(ids.person(m.url))) : undefined,
   makesOffer: services.map((s) => ({
@@ -195,7 +195,7 @@ export const personGraph = (item: Item, description: string) => {
       alternateName: item.alternateTitle ?? undefined,
       givenName: p?.firstName,
       familyName: p?.lastName,
-      jobTitle: item.subtitle ?? undefined,
+      jobTitle: plainRole(item.subtitle),
       description: description.replace(/\s+/g, " ").trim(),
       image: rasterImage(item.icon),
       url,

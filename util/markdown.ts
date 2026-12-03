@@ -2,7 +2,7 @@ import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import {imageToken, isSectionHeading, listParts, partHeading} from "@/components/standalonePages/portfolioPro/mainText";
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
-import {absoluteUrl, org, Service, services} from "@/util/site";
+import {absoluteUrl, org, plainRole, Service, services} from "@/util/site";
 import {itemPath, personWithRole, Portfolio, RelatedItem, summaryOf, teamOf} from "@/util/portfolio";
 
 
@@ -59,9 +59,10 @@ const header = (data: Portfolio) => [
   `- Company: ${org.legalName}, business ID (Y-tunnus) ${org.businessId}, founded ${org.foundingDate}, ${org.address.addressLocality}, Finland`,
   `- Website: ${absoluteUrl("/")} (the brand is az.sh; the website is azsh.fi)`,
   `- Contact: ${org.email}, ${org.telephone}`,
-  `- Team: ${Object.keys(data.people).length} engineers, designers and writers in ${org.locations.join(" and ")}`,
+  `- Team: ${Object.keys(data.people).length} engineers, designers and writers in ${org.locations.join(" and ")}. ${org.network}`,
+  `- Company profiles: ${org.sameAs.join(", ")}`,
   `- Source code of this site: ${org.repository}`,
-  `- Content: built from the live portfolio API, refreshed hourly; case studies carry no publication dates yet`,
+  `- Content: built from the live portfolio API; case studies carry no publication dates yet`,
   "",
   "## Contact",
   "",
@@ -77,7 +78,7 @@ const header = (data: Portfolio) => [
 ]
 
 const personLine = (p: Item) =>
-  `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline([p.subtitle, summaryOf(p, 1)].filter(Boolean).join(". "))}`
+  `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline([plainRole(p.subtitle), summaryOf(p, 1)].filter(Boolean).join(". "))}`
 
 export const llmsTxt = (data: Portfolio) => [
   ...header(data),
@@ -142,9 +143,10 @@ export const personMarkdown = (p: Item, worksOn: RelatedItem[]) => {
   return [
     `# ${p.title}`,
     "",
-    `_${inline([p.subtitle, "az.sh"].filter(Boolean).join(" · "))}_`,
+    `_${inline([plainRole(p.subtitle), "az.sh"].filter(Boolean).join(" · "))}_`,
     "",
-    person?.pitch ?? p.description ?? "",
+    // The plain bio: summaryOf skips the quotes and in-jokes the page opens with.
+    person?.pitch ? summaryOf(p, 20) : p.description ?? "",
     "",
     person?.contact?.location?.length ? `- Based in: ${person.contact.location.join(", ")}, Finland` : "",
     person?.languages?.length ? `- Languages: ${person.languages.join(", ")}` : "",
@@ -165,7 +167,7 @@ export const listMarkdown = (target: 'projects' | 'people', data: Portfolio) => 
     "",
     projects
       ? "> Selected engagements, written up in enough detail to judge the engineering behind them."
-      : `> The engineers, designers and writers at ${org.name} in ${org.locations.join(" and ")}, Finland.`,
+      : `> The engineers, designers and writers at ${org.name} in ${org.locations.join(" and ")}, Finland. ${org.network}`,
     "",
     ...(projects
       ? Object.values(data.projects).map((p) =>

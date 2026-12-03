@@ -54,6 +54,7 @@ export const TagList = ({tags, limit, onSelect, active, more = true}: TagListPro
           key={t.value}
           type={"button"}
           aria-pressed={t.value === active}
+          title={t.value === active ? `Show all again` : `Show only those tagged ${t.value}`}
           onClick={() => onSelect(t.value)}
         >{t.value}</button>
       ) : (

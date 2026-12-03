@@ -15,7 +15,7 @@ import {readme} from "@/components/azshoyos/Program/DocumentReader/companyText";
 import {itemPath, loadPortfolio} from "@/util/portfolio";
 import {homeGraph} from "@/util/structuredData";
 import {ItemDict} from "@/components/standalonePages/portfolio/types";
-import {absoluteUrl, org} from "@/util/site";
+import {absoluteUrl, org, plainRole} from "@/util/site";
 
 
 type CaseStudy = {title: string, href: string, description: string | null}
@@ -73,7 +73,7 @@ const CloseComputer = () => {
 
 export const getStaticProps: GetStaticProps = async () => {
   const {projects, people}: {projects: ItemDict, people: ItemDict} = await loadPortfolio()
-  const members = Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: p.subtitle ?? null}))
+  const members = Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: plainRole(p.subtitle) ?? null}))
   const caseStudies: CaseStudy[] = Object.values(projects)
     .map((p) => ({title: p.title, href: itemPath('projects', p), description: p.description ?? null}))
   return {props: {caseStudies, jsonLd: homeGraph(title, description, Object.values(projects), members)}, revalidate: 300}

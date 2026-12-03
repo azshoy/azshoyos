@@ -3,7 +3,7 @@ import {Landing, ServiceProof} from "@/components/standalonePages/portfolioPro/l
 import {GetStaticProps} from "next";
 import {itemPath, loadPortfolio, personWithRole, RelatedItem} from "@/util/portfolio";
 import {Member, portfolioGraph} from "@/util/structuredData";
-import {absoluteUrl, org, services} from "@/util/site";
+import {absoluteUrl, org, plainRole, services} from "@/util/site";
 
 
 type Props = {caseStudies: RelatedItem[], team: RelatedItem[], services: ServiceProof[], members: Member[]}
@@ -42,7 +42,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
         id: p.id, title: p.title, subtitle: p.subtitle ?? null, icon: p.icon, href: itemPath('people', p),
       })),
       services: withProof,
-      members: Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: p.subtitle ?? null}))},
+      members: Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: plainRole(p.subtitle) ?? null}))},
     revalidate: 300,
   }
 }

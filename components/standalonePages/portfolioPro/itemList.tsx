@@ -10,6 +10,7 @@ import {useRouter} from "next/router";
 import {CSSProperties, useEffect, useMemo, useRef, useState} from "react";
 import {itemPath} from "@/util/portfolio";
 import {keepArrows} from "@/components/standalonePages/portfolioPro/itemDetail";
+import {isPlayfulRole} from "@/util/site";
 
 
 type ItemListProps = {
@@ -30,10 +31,11 @@ const coverImage = (item: IDdAndKeyWorded) => {
   return src.startsWith("http") ? src : `${portfolioAPIURL}${src}`
 }
 
+// Lists compare people on what they work with. Someone with no work tags in
+// the API still gets their interests, rather than an empty card foot.
 const workTags = (tags: {[key: string]: string[]} = {}) => {
   const {interests, ...work} = tags
-  void interests
-  return work
+  return Object.values(work).some((v) => v?.length) ? work : {interests: interests ?? []}
 }
 
 export const ItemList = ({items, target, title, lede}: ItemListProps) => {
@@ -103,7 +105,7 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               onKeyDown={(e) => {
                 if (e.key === 'Escape' && query) clearFilter()
               }}
-              placeholder={`Filter ${target}…`}
+              placeholder={`Filter ${target}, or pick a tag…`}
               aria-label={`Filter ${target}`}
               disabled={all.length === 0}
             />
@@ -163,18 +165,20 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
               </div>
             ) : null}
             <div className={cls(styles.cardHead, target === 'people' ? styles.cardHeadTop : '')}>
-              <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
+              {target === 'people' || coverImage(item)
+                ? <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'md' : 'sm'} kind={target === 'people' ? 'person' : 'project'}/>
+                : null}
               <div>
                 <div className={styles.cardTitle}>
                   <Link className={styles.cardLink} href={itemPath(target, item)}>{item.title}</Link>
                 </div>
-                {item.subtitle ? <div className={styles.cardSubtitle}>{keepArrows(item.subtitle)}</div> : null}
+                {item.subtitle ? <div className={styles.cardSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}>{keepArrows(item.subtitle)}</div> : null}
               </div>
             </div>
-            {item.description ? <p className={styles.cardBody}>{item.description}</p> : null}
+            {/* People's one-liners are written for people; search snippets use the bio. */}
+            {item.description ? <p className={styles.cardBody} data-nosnippet={target === 'people' || undefined}>{item.description}</p> : null}
             <div className={styles.cardFoot}>
-              {/* Lists compare people on what they work with; interests stay on the profile. */}
-              <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
+                            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
               <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study" : "View profile"} →</span>
             </div>
           </div>

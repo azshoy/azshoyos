@@ -98,5 +98,5 @@ export const summaryOf = (item: ItemDict[string], sentences = 2) => {
   const all = pitch.replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]+["”]?/g) ?? [pitch]
   const informative = (s: string) => !/^\s*["“]/.test(s) && s.trim().split(" ").length >= 7
   const start = Math.max(0, all.findIndex(informative))
-  return all.slice(start, start + sentences).join(" ").trim()
+  return all.slice(start, start + sentences).map((s) => s.trim()).join(" ")
 }

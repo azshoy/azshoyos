@@ -7,7 +7,7 @@ import {asPerson, PersonEducation, PersonFacts} from "@/components/standalonePag
 import {orderedGroups, tagGroupClass} from "@/components/standalonePages/portfolioPro/tags";
 import {cls} from "@/util/misc";
 import {RelatedItem} from "@/util/portfolio";
-import {org} from "@/util/site";
+import {isPlayfulRole, org} from "@/util/site";
 import {MailIcon} from "@/components/standalonePages/portfolioPro/layout";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
@@ -54,7 +54,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
         <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'xl' : 'lg'} kind={target === 'people' ? 'person' : 'project'} lead={true}/>
         <div>
           <h1 className={styles.detailTitle}>{item.title}</h1>
-          {item.subtitle ? <p className={styles.detailSubtitle}>{keepArrows(item.subtitle)}</p> : null}
+          {item.subtitle ? <p className={styles.detailSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}>{keepArrows(item.subtitle)}</p> : null}
           {item.alternateTitle ? (
             <p className={styles.handle}>Handle <span className={styles.nickChip}>{item.alternateTitle}</span></p>
           ) : null}
@@ -80,6 +80,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                   <span className={styles.relatedRowTitle}>{m.title}</span>
                   {m.subtitle ? <span className={styles.relatedRowSub}>{m.subtitle}</span> : null}
                 </span>
+                <span className={styles.rowArrow} aria-hidden={true}>→</span>
               </Link>
             ))}
           </div>
@@ -92,7 +93,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
             <>
               {/* The short pitch is the positioning line; the pitch below it is
                   the bio. When there is no short pitch the bio leads instead. */}
-              {person.shortPitch ? <p className={styles.lede}>{person.shortPitch}</p> : null}
+              {person.shortPitch ? <p className={styles.lede} data-nosnippet={true}>{person.shortPitch}</p> : null}
               {item.mainText
                 ? <MainText text={item.mainText} images={item.mainTextImages} lede={!person.shortPitch}/>
                 : (person.shortPitch ? null : <p className={styles.lede}>{item.description}</p>)}
