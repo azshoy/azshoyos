@@ -9,7 +9,7 @@ import Link from "next/link";
 import {useRouter} from "next/router";
 import {CSSProperties, useEffect, useMemo, useRef, useState} from "react";
 import {itemPath} from "@/util/portfolio";
-import {keepArrows} from "@/components/standalonePages/portfolioPro/itemDetail";
+import {MetaText} from "@/components/standalonePages/portfolioPro/itemDetail";
 import {isPlayfulRole, org} from "@/util/site";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 
@@ -179,22 +179,22 @@ export const ItemList = ({items, target, title, lede}: ItemListProps) => {
                 <div className={styles.cardTitle}>
                   <Link className={styles.cardLink} href={itemPath(target, item)}>{item.title}</Link>
                 </div>
-                {item.subtitle ? <div className={styles.cardSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}>{keepArrows(item.subtitle)}</div> : null}
+                {item.subtitle ? <div className={styles.cardSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}><MetaText text={item.subtitle}/></div> : null}
               </div>
             </div>
             {/* People's one-liners are written for people; search snippets use the bio. */}
             {item.description ? <p className={styles.cardBody} data-nosnippet={target === 'people' || undefined}>{item.description}</p> : null}
             <div className={styles.cardFoot}>
-                            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={false} onSelect={selectTag} active={tag}/>
+                            <TagList tags={target === 'people' ? workTags(item.tags) : item.tags} limit={3} more={target === 'people'} onSelect={selectTag} active={tag}/>
               <span className={styles.cardCta} aria-hidden={true}>{target === 'projects' ? "Read case study" : "View profile"} →</span>
             </div>
           </div>
         ))}
       </div>
       {/* After comparing the work, the next step is a conversation. */}
-      {target === 'projects' && all.length > 0 ? (
+      {all.length > 0 ? (
         <div className={styles.listClose}>
-          <WorkWithUs title={"Need something like this?"} text={org.contactBrief}/>
+          <WorkWithUs title={target === 'projects' ? "Need something like this?" : "Work with us"} text={org.contactBrief}/>
         </div>
       ) : null}
     </>

@@ -287,15 +287,17 @@
   gap: 0.4rem;
   padding: 0.4rem 0.8rem;
   border-radius: var(--pro-radius-sm);
-  background-color: var(--pro-accent);
-  color: var(--pro-bg);
+  /* Outlined: the filled button on each page is that page's own email action. */
+  border: 1px solid var(--pro-accent);
+  background-color: transparent;
+  color: var(--pro-accent);
   font-size: 0.94rem;
   font-weight: 600;
   transition: background-color var(--pro-motion);
 }
 
 .page a.contactButton:hover {
-  background-color: color-mix(in srgb, var(--pro-accent) 85%, var(--pro-text));
+  background-color: var(--pro-accent-soft);
 }
 
 /* Closing call to action on case studies. */
@@ -323,7 +325,7 @@
 /* "What we do" on /portfolio: each service with the page that proves it. */
 .services {
   width: 100%;
-  margin-top: 3rem;
+  margin-top: 2.25rem;
 }
 
 /* The team as faces, under the work it did. */
@@ -1634,4 +1636,22 @@ h3.articleHeading { font-size: 1.1rem; margin-top: 2rem; }
 
 .listClose {
   margin-top: 3rem;
+}
+
+/* ---------- round 7 ---------- */
+
+.metaPart {
+  display: inline-block;
+}
+
+.moreWork {
+  margin-top: 3.5rem;
+}
+
+.page a.allLink {
+  display: inline-block;
+  margin-top: 0.9rem;
+  color: var(--pro-accent);
+  font-size: 0.92rem;
+  font-weight: 600;
 }

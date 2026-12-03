@@ -6,7 +6,7 @@ import Link from "next/link";
 import {asPerson, PersonEducation, PersonFacts} from "@/components/standalonePages/portfolioPro/personSections";
 import {orderedGroups, tagGroupClass} from "@/components/standalonePages/portfolioPro/tags";
 import {cls} from "@/util/misc";
-import {RelatedItem} from "@/util/portfolio";
+import {itemPath, RelatedItem} from "@/util/portfolio";
 import {isPlayfulRole, org} from "@/util/site";
 import {MailIcon} from "@/components/standalonePages/portfolioPro/layout";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
@@ -27,8 +27,16 @@ type ItemDetailProps = {
 }
 
 // "2024 → present" should never break with the arrow orphaned at a line end.
-// A "·" separator keeps to the segment after it, so a line never ends on one.
-export const keepArrows = (text: string) => text.replace(/ → /g, "\u00a0→\u00a0").replace(/ · /g, " ·\u00a0")
+export const keepArrows = (text: string) => text.replace(/ → /g, "\u00a0→\u00a0")
+
+// "Case study · anonymised client · 2024 → present": each "·" sticks to the
+// word before it, so no line starts on a stray separator, and the last segment
+// (usually the dates) wraps as one unit.
+export const MetaText = ({text}: {text: string}) => {
+  const parts = keepArrows(text).split(" · ")
+  const last = parts.pop()
+  return <>{parts.map((part) => `${part}\u00a0· `).join("")}<span className={styles.metaPart}>{last}</span></>
+}
 
 const backLabel = {projects: "Back to projects", people: "Back to people"}
 
@@ -55,7 +63,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
         <Avatar src={item.icon} name={item.title} size={target === 'people' ? 'xl' : 'lg'} kind={target === 'people' ? 'person' : 'project'} lead={true}/>
         <div>
           <h1 className={styles.detailTitle}>{item.title}</h1>
-          {item.subtitle ? <p className={styles.detailSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}>{keepArrows(item.subtitle)}</p> : null}
+          {item.subtitle ? <p className={styles.detailSubtitle} data-nosnippet={isPlayfulRole(item.subtitle) || undefined}><MetaText text={item.subtitle}/></p> : null}
           {item.alternateTitle ? (
             <p className={styles.handle}>Handle: {item.alternateTitle}</p>
           ) : null}
@@ -127,7 +135,7 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
                     <Avatar src={r.icon} name={r.title} size={'sm'} kind={'project'}/>
                     <span className={styles.relatedRowText}>
                       <span className={styles.relatedRowTitle}>{r.title}</span>
-                      {r.subtitle ? <span className={styles.relatedRowSub}>{keepArrows(r.subtitle)}</span> : null}
+                      {r.subtitle ? <span className={styles.relatedRowSub}><MetaText text={r.subtitle}/></span> : null}
                     </span>
                     <span className={styles.rowArrow} aria-hidden={true}>→</span>
                   </Link>
@@ -195,9 +203,28 @@ export const ItemDetail = ({items, id, target, related = [], team = []}: ItemDet
         </aside>
       </div>
 
-      {/* After the tags on narrow screens too, so the page ends on the next step. */}
+      {/* After the tags on narrow screens too, so the page ends on the next step:
+          more proof, then a conversation. */}
       {target === 'projects' ? (
         <div className={styles.detailClose}>
+          {Object.keys(items).length > 1 ? (
+            <section className={styles.moreWork} aria-labelledby={"more-work"}>
+              <h2 id={"more-work"} className={styles.sectionHeading}>More case studies</h2>
+              <div className={styles.relatedRows}>
+                {Object.values(items).filter((other) => other.id !== id).map((other) => (
+                  <Link className={styles.relatedRow} key={other.id} href={itemPath('projects', other)}>
+                    <Avatar src={other.icon} name={other.title} size={'sm'} kind={'project'}/>
+                    <span className={styles.relatedRowText}>
+                      <span className={styles.relatedRowTitle}>{other.title}</span>
+                      {other.subtitle ? <span className={styles.relatedRowSub}><MetaText text={other.subtitle}/></span> : null}
+                    </span>
+                    <span className={styles.rowArrow} aria-hidden={true}>→</span>
+                  </Link>
+                ))}
+              </div>
+              <Link className={styles.allLink} href={"/portfolio/projects"}>All projects →</Link>
+            </section>
+          ) : null}
           <WorkWithUs title={"Need something like this?"} text={org.contactBrief}/>
         </div>
       ) : null}

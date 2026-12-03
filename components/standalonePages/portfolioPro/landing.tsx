@@ -4,7 +4,7 @@ import {CopyValue} from "@/components/standalonePages/portfolioPro/copyValue";
 import {org} from "@/util/site";
 import {MailIcon} from "@/components/standalonePages/portfolioPro/layout";
 import {Avatar} from "@/components/standalonePages/portfolioPro/avatar";
-import {keepArrows} from "@/components/standalonePages/portfolioPro/itemDetail";
+import {MetaText} from "@/components/standalonePages/portfolioPro/itemDetail";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 import {RelatedItem} from "@/util/portfolio";
 
@@ -41,7 +41,7 @@ export const Landing = ({caseStudies, team, services}: LandingProps) => {
             <Link className={styles.landingCard} href={c.href} key={c.id}>
               <Avatar src={c.icon} name={c.title} size={'sm'} kind={'project'}/>
               <span className={styles.landingCardTitle}>{c.title}</span>
-              {c.subtitle ? <span className={styles.landingCardText}>{keepArrows(c.subtitle)}</span> : null}
+              {c.subtitle ? <span className={styles.landingCardText}><MetaText text={c.subtitle}/></span> : null}
               {c.summary ? <span className={styles.landingCardSummary}>{c.summary}</span> : null}
               <span className={styles.landingCardMore}>Read case study →</span>
             </Link>
