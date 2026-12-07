@@ -2,6 +2,7 @@ import styles from "@/components/standalonePages/portfolioPro/pro.module.css";
 import {ZoomImage} from "@/components/standalonePages/portfolioPro/zoomImage";
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {ReactNode} from "react";
+import {slugify} from "@/util/slug";
 
 
 type MainTextProps = {
@@ -17,6 +18,24 @@ export const partHeading = /^PART\s+\d+\s*·/i
 // Section headings are written in caps in the project data ("SCOPE", "3 · CORRECTNESS...").
 export const isSectionHeading = (line: string) =>
   line.length < 70 && /[A-Z]/.test(line) && line === line.toUpperCase() && !/[.?!]$/.test(line)
+
+// Headings are stored in capitals; the page sets them in sentence case and
+// keeps the abbreviations.
+const keepUpper = new Set(["UI", "UX", "QA", "API", "APIS", "CI", "CD", "EU", "VAT", "AWS", "KMS", "DAO", "NAV", "RWA", "EVM", "SEO", "MICA", "DEFI", "SAAS"])
+const spelled: {[word: string]: string} = {MICA: "MiCA", DEFI: "DeFi", SAAS: "SaaS", APIS: "APIs"}
+export const headingCase = (line: string) => {
+  const m = line.match(/^(\d+\s*·\s*)?(.*)$/)!
+  const words = m[2].toLowerCase().split(/(\s+|[-/,&])/).map((w) => {
+    const up = w.toUpperCase()
+    return keepUpper.has(up) ? (spelled[up] ?? up) : w
+  }).join("")
+  return `${m[1] ?? ""}${words.charAt(0).toUpperCase()}${words.slice(1)}`
+}
+
+// The section headings of a write-up, for the contents list beside it.
+export const sectionsOf = (text: string) => text.split("\n").map((l) => l.trim())
+  .filter((l) => l && !imageToken.test(l) && !partHeading.test(l) && isSectionHeading(l))
+  .map((l) => ({id: slugify(l), label: headingCase(l)}))
 
 // The API returns image paths relative to its own origin.
 const absolute = (src: string) => src.startsWith("http") ? src : `${portfolioAPIURL}${src}`
@@ -70,7 +89,13 @@ export const MainText = ({text, images = {}, lede, skipFirstParagraph = false}: 
     }
 
     if (isSectionHeading(line)) {
-      blocks.push(<SectionHeading className={styles.sectionHeading} key={i}>{line}</SectionHeading>)
+      // "1 · Cold-start takeover": the number in the muted colour, so the
+      // workstreams read as a sequence apart from the frame sections.
+      const heading = headingCase(line)
+      const numbered = heading.match(/^(\d+\s*·)\s*(.*)$/)
+      blocks.push(<SectionHeading className={styles.articleHeading} id={slugify(line)} key={i}>
+        {numbered ? <><span className={styles.headingNumber}>{numbered[1]}</span> {numbered[2]}</> : heading}
+      </SectionHeading>)
       return
     }
 

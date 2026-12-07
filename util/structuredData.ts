@@ -1,7 +1,7 @@
 import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
-import {absoluteUrl, org, services, siteUrl} from "@/util/site";
+import {absoluteUrl, org, plainRole, services, siteUrl} from "@/util/site";
 import {itemPath, RelatedItem, Target} from "@/util/portfolio";
 
 
@@ -24,8 +24,18 @@ const ids = {
 }
 const ref = (id: string) => ({"@id": id})
 
-export const organizationNode = (): Node => ({
-  "@type": "Organization",
+// A team member as the company pages list them: the full Person lives on the
+// person's own page under the same @id.
+export type Member = {url: string, name: string, jobTitle?: string | null}
+const memberNode = (m: Member): Node => ({
+  "@type": "Person", "@id": ids.person(m.url), name: m.name, jobTitle: plainRole(m.jobTitle), url: m.url, worksFor: ref(ids.org),
+})
+
+// People in the portfolio, as Person ids, so the company node lists its team.
+export const organizationNode = (members: Member[] = []): Node => ({
+  // ProfessionalService (a LocalBusiness) carries the address and area served
+  // that local and company searches read.
+  "@type": ["Organization", "ProfessionalService"],
   "@id": ids.org,
   name: org.name,
   legalName: org.legalName,
@@ -33,17 +43,29 @@ export const organizationNode = (): Node => ({
   url: siteUrl,
   logo: {"@type": "ImageObject", url: absoluteUrl(org.logo), width: 512, height: 512},
   image: absoluteUrl(org.ogImage),
-  description: `${org.summary} ${org.howWeWork}`,
+  description: `${org.summary} ${org.howWeWork} ${org.network}`,
   slogan: org.tagline,
   foundingDate: org.foundingDate,
   identifier: {"@type": "PropertyValue", propertyID: "Y-tunnus (Finnish business ID)", value: org.businessId},
   email: org.email,
   telephone: org.telephone,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    email: org.email,
+    telephone: org.telephone,
+    availableLanguage: org.languages,
+    areaServed: "FI",
+    description: org.contactBrief,
+  },
   address: {"@type": "PostalAddress", ...org.address},
   location: org.locations.map((name) => ({"@type": "Place", name: `${name}, Finland`})),
   areaServed: [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}],
-  sameAs: [org.github],
+  sameAs: org.sameAs,
   knowsAbout: services.map((s) => s.name),
+  // `member`, not `employee`: the people listed include associates, and the
+  // trade register's headcount must not be contradicted.
+  member: members.length ? members.map((m) => ref(ids.person(m.url))) : undefined,
   makesOffer: services.map((s) => ({
     "@type": "Offer",
     itemOffered: {"@type": "Service", name: s.name, description: s.detail, provider: ref(ids.org)},
@@ -63,7 +85,26 @@ const websiteNode = (): Node => ({
 
 // Pages other than the two home pages carry a short Organization node so a
 // crawler that only reads one page still knows whose page it is.
-const orgStub = (): Node => ({"@type": "Organization", "@id": ids.org, name: org.name, legalName: org.legalName, url: siteUrl})
+const orgStub = (): Node => ({
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": ids.org,
+  name: org.name,
+  legalName: org.legalName,
+  url: siteUrl,
+  logo: absoluteUrl(org.logo),
+  identifier: {"@type": "PropertyValue", propertyID: "Y-tunnus (Finnish business ID)", value: org.businessId},
+  foundingDate: org.foundingDate,
+  email: org.email,
+  telephone: org.telephone,
+  address: {"@type": "PostalAddress", ...org.address},
+  sameAs: org.sameAs,
+})
+
+// Hand-typed profile links can carry raw "ä" and the like; emit them encoded.
+const httpUrls = (urls: string[]) => {
+  const out = urls.flatMap((u) => { try { return /^https?:\/\//.test(u) ? [new URL(u).href] : [] } catch { return [] } })
+  return out.length ? out : undefined
+}
 
 const crumbs = (url: string, trail: {name: string, path: string}[]): Node => ({
   "@type": "BreadcrumbList",
@@ -96,22 +137,24 @@ const rasterImage = (src?: string | null) => {
 
 const allTags = (item: Item) => Object.values(item.tags ?? {}).flat().filter(Boolean)
 
-export const homeGraph = (title: string, description: string, caseStudies: Item[]) => {
+export const homeGraph = (title: string, description: string, caseStudies: Item[], members: Member[] = []) => {
   const url = absoluteUrl("/")
   return graph(
     websiteNode(),
-    {...organizationNode(), subjectOf: caseStudies.map((c) => ref(ids.article(absoluteUrl(itemPath('projects', c)))))},
+    {...organizationNode(members), subjectOf: caseStudies.map((c) => ref(ids.article(absoluteUrl(itemPath('projects', c)))))},
     page("WebPage", url, title, description, {mainEntity: ref(ids.org)}),
+    ...members.map(memberNode),
   )
 }
 
-export const portfolioGraph = (title: string, description: string) => {
+export const portfolioGraph = (title: string, description: string, members: Member[] = []) => {
   const url = absoluteUrl("/portfolio")
   return graph(
     websiteNode(),
-    organizationNode(),
+    organizationNode(members),
     page("CollectionPage", url, title, description, {breadcrumb: ref(ids.breadcrumb(url)), mainEntity: ref(ids.org)}),
     crumbs(url, [portfolioCrumb]),
+    ...members.map(memberNode),
   )
 }
 
@@ -155,15 +198,16 @@ export const personGraph = (item: Item, description: string) => {
       alternateName: item.alternateTitle ?? undefined,
       givenName: p?.firstName,
       familyName: p?.lastName,
-      jobTitle: item.subtitle ?? undefined,
-      description,
+      jobTitle: plainRole(item.subtitle),
+      description: description.replace(/\s+/g, " ").trim(),
       image: rasterImage(item.icon),
       url,
       worksFor: ref(ids.org),
       workLocation: (p?.contact?.location ?? []).map((name) => ({"@type": "Place", name: `${name}, Finland`})),
-      knowsAbout: allTags(item),
+      // Interests are hobbies, not expertise.
+      knowsAbout: Object.entries(item.tags ?? {}).filter(([g]) => g !== 'interests').flatMap(([, v]) => v ?? []).filter(Boolean),
       knowsLanguage: p?.languages,
-      sameAs: (p?.links ?? []).map((l) => l.url).filter((u) => /^https?:\/\//.test(u)),
+      sameAs: httpUrls((p?.links ?? []).map((l) => l.url)),
     },
     crumbs(url, [portfolioCrumb, listCrumb('people'), {name: item.title, path: itemPath('people', item)}]),
   )
@@ -196,7 +240,7 @@ export const projectGraph = (item: Item, description: string, team: RelatedItem[
       publisher: ref(ids.org),
       contributor: team.map((t) => {
         const personUrl = absoluteUrl(t.href)
-        return {"@type": "Person", "@id": ids.person(personUrl), name: t.title, url: personUrl}
+        return {"@type": "Person", "@id": ids.person(personUrl), name: t.title, jobTitle: plainRole(t.subtitle), url: personUrl}
       }),
     },
     crumbs(url, [portfolioCrumb, listCrumb('projects'), {name: item.title, path: itemPath('projects', item)}]),

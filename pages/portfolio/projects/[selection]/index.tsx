@@ -4,17 +4,13 @@ import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import {GetStaticPaths, GetStaticProps} from "next";
 import {itemPath, loadPortfolio, RelatedItem, resolveItem, slugOf, teamOf} from "@/util/portfolio";
 import {projectGraph} from "@/util/structuredData";
-import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 
 
 // `selection` is the URL slug; `id` is the API id the components key on.
 type Props = {projects: ItemDict, id: string, team: RelatedItem[]}
 
-// A raster image for link previews, if the case study has one.
-const previewImage = (images: {[key: string]: string} = {}) => {
-  const src = Object.values(images).find((s) => /\.(png|jpe?g|webp)$/i.test(s))
-  return src ? (/^https?:\/\//.test(src) ? src : `${portfolioAPIURL}${src}`) : undefined
-}
+// Link previews use the site card (1200×630): the case-study screenshots are
+// other shapes and get cropped badly by Slack, LinkedIn and X.
 
 const ProProject = ({projects, id, team}: Props) => {
   const item = projects[id]
@@ -26,7 +22,7 @@ const ProProject = ({projects, id, team}: Props) => {
       description={description}
       jsonLd={item ? projectGraph(item, description, team) : undefined}
       markdownPath={item ? `${itemPath('projects', item)}.md` : undefined}
-      image={item ? previewImage(item.mainTextImages) : undefined}
+      ogType={'article'}
     >
       <ItemDetail items={projects} id={id} target={'projects'} team={team}/>
     </ProLayout>

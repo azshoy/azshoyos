@@ -12,6 +12,9 @@ type AvatarProps = {
   name: string
   size?: AvatarSize
   kind?: AvatarKind
+  // The page's main picture: loaded first and named for image search. Elsewhere
+  // the name sits right beside it, so the image stays silent.
+  lead?: boolean
 }
 
 // The API hands out a generic placeholder for items without artwork, and people
@@ -52,7 +55,8 @@ const ProjectGlyph = () => (
 // The optimizer refuses SVG, and there is nothing to gain from resizing one.
 const isVector = (src?: string) => src?.split("?")[0].endsWith(".svg") ?? false
 
-export const Avatar = ({src, name, size = 'sm', kind = 'project'}: AvatarProps) => {
+export const Avatar = ({src, name, size = 'sm', kind = 'project', lead = false}: AvatarProps) => {
+  const alt = lead ? (kind === 'person' ? `Photo of ${name}` : `${name} logo`) : ""
   const [failed, setFailed] = useState(false)
   // Chrome paints the scanlines it has so far stretched to the whole box, so a
   // half-downloaded portrait shows up squashed. Hold the photo back until it is
@@ -78,8 +82,8 @@ export const Avatar = ({src, name, size = 'sm', kind = 'project'}: AvatarProps) 
           // A cached image can finish before React attaches onLoad.
           ref={(el) => { if (el?.complete) setLoaded(true) }}
           src={src}
-          alt=""
-          loading="lazy"
+          alt={alt}
+          loading={lead ? "eager" : "lazy"}
           data-fade={true}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
@@ -88,10 +92,10 @@ export const Avatar = ({src, name, size = 'sm', kind = 'project'}: AvatarProps) 
         <Image
           className={cls(styles.avatarImg, logo ? styles.avatarLogo : undefined, loaded ? styles.avatarShown : undefined)}
           src={src as string}
-          alt=""
+          alt={alt}
           fill={true}
           sizes={sizePx[size]}
-          loading="lazy"
+          priority={lead}
           data-fade={true}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}

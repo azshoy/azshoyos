@@ -4,6 +4,7 @@ import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import {GetStaticPaths, GetStaticProps} from "next";
 import {itemPath, loadPortfolio, projectsOf, RelatedItem, resolveItem, slugOf, summaryOf} from "@/util/portfolio";
 import {personGraph} from "@/util/structuredData";
+import {plainRole} from "@/util/site";
 
 
 // "Oula Kuuva, Dev and Ops Expert · az.sh"; the role is left out when it would
@@ -19,11 +20,15 @@ type Props = {people: ItemDict, id: string, related: RelatedItem[]}
 const ProPerson = ({people, id, related}: Props) => {
   const item = people[id]
   // Machine-readable text uses the bio, not the playful card one-liner.
-  const description = item ? `${[item.subtitle, "az.sh"].filter(Boolean).join(" at ")}. ${summaryOf(item)}` : ""
+  // "Role at az.sh. Bio sentence." when it fits a search snippet; the bio alone when not.
+  const lead = item ? `${[plainRole(item.subtitle), "az.sh"].filter(Boolean).join(" at ")}.` : ""
+  const bio = item ? summaryOf(item, 1) : ""
+  const description = item ? (`${lead} ${bio}`.length <= 155 ? `${lead} ${bio}` : bio) : ""
   return (
     <ProLayout
       active={'people'}
-      title={item ? personTitle(item.title, item.subtitle) : "People · az.sh"}
+      ogType={'profile'}
+      title={item ? personTitle(item.title, plainRole(item.subtitle)) : "People · az.sh"}
       description={description}
       jsonLd={item ? personGraph(item, description) : undefined}
       markdownPath={item ? `${itemPath('people', item)}.md` : undefined}

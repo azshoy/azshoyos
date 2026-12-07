@@ -2,8 +2,8 @@ import {ItemDict} from "@/components/standalonePages/portfolio/types";
 import {imageToken, isSectionHeading, listParts, partHeading} from "@/components/standalonePages/portfolioPro/mainText";
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
-import {absoluteUrl, org, Service, services} from "@/util/site";
-import {itemPath, Portfolio, RelatedItem, summaryOf, teamOf} from "@/util/portfolio";
+import {absoluteUrl, org, plainRole, Service, services} from "@/util/site";
+import {itemPath, personWithRole, Portfolio, RelatedItem, summaryOf, teamOf, workTagsOf} from "@/util/portfolio";
 
 
 // Markdown for AI assistants and coding agents: /llms.txt (https://llmstxt.org),
@@ -38,9 +38,12 @@ const bodyMarkdown = (text: string, images: {[key: string]: string} = {}, top = 
 
 const link = (title: string, path: string) => `[${inline(title)}](${absoluteUrl(path)})`
 
-const serviceLine = (s: Service, {projects}: Portfolio) => {
+const serviceLine = (s: Service, data: Portfolio) => {
+  const {projects} = data
   const proof = "project" in s.evidence ? projects[s.evidence.project] : undefined
+  const person = "role" in s.evidence ? personWithRole(data.people, s.evidence.role) : undefined
   const where = proof ? link(proof.title, itemPath('projects', proof))
+    : person ? link(person.title, itemPath('people', person))
     : "url" in s.evidence ? `[${s.evidence.url.replace(/^https:\/\//, "")}](${s.evidence.url})`
     : link("the team", "/portfolio/people")
   return `- **${s.name}**: ${s.detail}. See ${where}.`
@@ -56,9 +59,17 @@ const header = (data: Portfolio) => [
   `- Company: ${org.legalName}, business ID (Y-tunnus) ${org.businessId}, founded ${org.foundingDate}, ${org.address.addressLocality}, Finland`,
   `- Website: ${absoluteUrl("/")} (the brand is az.sh; the website is azsh.fi)`,
   `- Contact: ${org.email}, ${org.telephone}`,
-  `- Team: ${Object.keys(data.people).length} engineers, designers and writers in ${org.locations.join(" and ")}`,
+  `- People: ${Object.keys(data.people).length} engineers, designers and writers listed on this site, in ${org.locations.join(" and ")}. ${org.network}`,
+  `- Company profiles: ${org.sameAs.join(", ")}`,
   `- Source code of this site: ${org.repository}`,
-  `- Content: built from the live portfolio API, refreshed hourly; case studies carry no publication dates yet`,
+  `- Content: built from the live portfolio API; case studies carry no publication dates yet`,
+  "",
+  "## Contact",
+  "",
+  `- Email: ${org.email}`,
+  `- Phone: ${org.telephone}`,
+  `- What to include: ${org.contactBrief}`,
+  `- Each case study names the people who did the work; their profiles carry direct contact details where they published them.`,
   "",
   "## Services",
   "",
@@ -66,8 +77,14 @@ const header = (data: Portfolio) => [
   "",
 ]
 
+// "Role. Bio sentence.", without repeating the role when the bio opens with it.
+const personSummary = (p: Item) => {
+  const role = plainRole(p.subtitle), bio = summaryOf(p, 1)
+  return role && !bio.toLowerCase().startsWith(role.toLowerCase()) ? [role, bio].filter(Boolean).join(". ") : bio || role || ""
+}
+
 const personLine = (p: Item) =>
-  `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline([p.subtitle, summaryOf(p, 1)].filter(Boolean).join(". "))}`
+  `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline(personSummary(p))}`
 
 export const llmsTxt = (data: Portfolio) => [
   ...header(data),
@@ -116,7 +133,7 @@ export const projectMarkdown = (p: Item, team: RelatedItem[], level = 1) => {
     "",
     p.description ? `> ${inline(p.description)}` : "",
     "",
-    team.length ? `Team: ${team.map((t) => link(t.title, t.href)).join(", ")}` : "",
+    team.length ? `Team: ${team.map((t) => `${link(t.title, t.href)}${plainRole(t.subtitle) ? ` (${inline(plainRole(t.subtitle)!)})` : ""}`).join(", ")}` : "",
     `Tags: ${Object.values(p.tags ?? {}).flat().join(", ")}`,
     `Source: ${absoluteUrl(path)}`,
     "",
@@ -132,13 +149,15 @@ export const personMarkdown = (p: Item, worksOn: RelatedItem[]) => {
   return [
     `# ${p.title}`,
     "",
-    `_${inline([p.subtitle, "az.sh"].filter(Boolean).join(" · "))}_`,
+    `_${inline([plainRole(p.subtitle), "az.sh"].filter(Boolean).join(" · "))}_`,
     "",
-    person?.pitch ?? p.description ?? "",
+    // The plain bio: summaryOf skips the quotes and in-jokes the page opens with.
+    person?.pitch ? summaryOf(p, 20) : p.description ?? "",
     "",
     person?.contact?.location?.length ? `- Based in: ${person.contact.location.join(", ")}, Finland` : "",
     person?.languages?.length ? `- Languages: ${person.languages.join(", ")}` : "",
-    `- Skills: ${Object.values(p.tags ?? {}).flat().join(", ")}`,
+    `- Skills: ${workTagsOf(p).join(", ")}`,
+    person?.contact?.email ? `- Email: ${person.contact.email}` : "",
     ...(person?.education ?? []).map((e) => `- Education: ${[e.degree, e.institute, e.year].filter(Boolean).join(", ")}${e.graduated ? "" : " (in progress)"}`),
     ...(p.links ?? []).map((l) => `- ${inline(l.text || l.url)}: ${l.url}`),
     "",
@@ -155,7 +174,7 @@ export const listMarkdown = (target: 'projects' | 'people', data: Portfolio) => 
     "",
     projects
       ? "> Selected engagements, written up in enough detail to judge the engineering behind them."
-      : `> The engineers, designers and writers at ${org.name} in ${org.locations.join(" and ")}, Finland.`,
+      : `> The engineers, designers and writers at ${org.name} in ${org.locations.join(" and ")}, Finland. ${org.network}`,
     "",
     ...(projects
       ? Object.values(data.projects).map((p) =>
