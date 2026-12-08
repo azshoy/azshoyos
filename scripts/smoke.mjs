@@ -92,6 +92,19 @@ const main = async () => {
   const full = await get("/llms-full.txt")
   check("llms-full.txt is longer than llms.txt", full.status === 200 && full.body.length > llms.body.length * 2, `${full.body.length} vs ${llms.body.length}`)
 
+  // The contact form: the page renders, and the endpoint rejects bad input
+  // without sending anything (a filled honeypot gets a quiet 200, never an email).
+  const contact = await htmlPage("/portfolio/contact", ["ContactPage", "BreadcrumbList"])
+  check("/portfolio/contact has the form", /<form[^>]*>/.test(contact.body) && contact.body.includes('name="message"'))
+  check("sitemap lists /portfolio/contact", locs.some((l) => l.endsWith("/portfolio/contact")))
+  const post = (body) => fetch(`${base}/api/contact`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)})
+  const bad = await post({name: "", email: "x", message: "", website: "", elapsedMs: 10000})
+  check("POST /api/contact rejects an incomplete enquiry with field errors", bad.status === 400 && !!(await bad.json()).errors?.email, `${bad.status}`)
+  const bot = await post({name: "Bot", email: "bot@example.com", message: "Buy cheap things now please", website: "http://spam.example", elapsedMs: 10000})
+  check("POST /api/contact answers a filled honeypot with a quiet 200", bot.status === 200, `${bot.status}`)
+  const getContact = await fetch(`${base}/api/contact`)
+  check("GET /api/contact is 405", getContact.status === 405, `${getContact.status}`)
+
   const missing = await get("/portfolio/projects/this-does-not-exist")
   check("unknown project is a real 404, noindex", missing.status === 404 && /<meta name="robots" content="noindex"/.test(missing.body), `${missing.status}`)
   const old = await get("/people")

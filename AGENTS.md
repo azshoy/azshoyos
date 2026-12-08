@@ -13,6 +13,7 @@ It has two faces:
 |---|---|---|
 | `/` | A retro desktop "OS", drawn entirely in the browser | `pages/index.tsx`, `components/azshoyos/**` |
 | `/portfolio`, `/portfolio/projects/<slug>`, `/portfolio/people/<slug>` | The portfolio: case studies and team, statically built with ISR (300 s) | `pages/portfolio/**`, `components/standalonePages/portfolioPro/**` |
+| `/portfolio/contact`, `/portfolio/privacy` | Contact form (the ad landing page and every Contact button) and the privacy notice | `pages/portfolio/contact.tsx`, `pages/api/contact.ts`, `util/contact.ts`, `pages/portfolio/privacy.tsx` |
 
 And a machine-readable layer for search engines and AI agents:
 
@@ -33,6 +34,7 @@ And a machine-readable layer for search engines and AI agents:
 4. **URLs are slugs from titles** (`util/slug.ts`, `slugOf`; `util/portfolio.ts` builds the paths). Old API-id URLs (`/portfolio/people/AleksiSeppnen`) 308 to the slug. If a title changes, its slug changes: add a redirect, or give the item a fixed `slug` field in the API.
 5. **Never publish an empty portfolio.** `loadPortfolio()` (`util/portfolio.ts`) decides what an empty API response means: in `next dev` it renders empty so the desktop works offline; in a Vercel production build it retries once, then fails the deploy (the previous deployment stays live); at production runtime it throws, so ISR keeps the last good page and the text routes answer 503. Server code always goes through `loadPortfolio()`; the `useProjects`/`usePeople` hooks in `standalonePages/portfolio/data/` are only for the desktop's in-browser Portfolio app.
 6. Do not commit `.env.local` or secrets. Everything `NEXT_PUBLIC_*` ships to the browser.
+7. **No tracking without consent, and none on `/`.** Ad and analytics tags load only from `util/tracking.ts`, only on pages that use `ProLayout`, and only after the visitor accepts in the cookie banner (`consent.tsx`). Reject is as easy as Accept. A new tag or cookie also goes into the privacy notice (`pages/portfolio/privacy.tsx`), and the owner reviews that text.
 
 ## Setup and commands
 
@@ -50,6 +52,8 @@ npm run desktop-check -- http://localhost:3000  # headless Chrome: the desktop h
 Package manager: use npm locally and in CI. `pnpm-lock.yaml` is also committed, and Vercel picks its installer from the lockfiles unless the project overrides the install command; the first lines of a Vercel build log say which one it ran. CI builds both trees. If you change dependencies, update both lockfiles (`npm install` and `pnpm install`). The `allowBuilds` placeholders in `pnpm-workspace.yaml` ("set this to true or false") are the owner's decision; do not change them.
 
 Environment: `NEXT_PUBLIC_PORTFOLIO_API_URL` (portfolio content) and `NEXT_PUBLIC_API_URL` (the desktop console challenge's backend, `util/session.ts`); see `.env.example`. In Vercel both must be set for Preview as well as Production: a preview without the portfolio URL builds an empty portfolio, and its text routes answer 503. To check a preview, run `npm run smoke -- <preview URL>`.
+
+Optional: the tag ids (`NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_ADS_*`, `NEXT_PUBLIC_LINKEDIN_*`; no ids, no banner) and the contact form's server-only `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO` (without them the form answers 503 and shows the email address; `CONTACT_DRY_RUN=1` logs instead of sending).
 
 ## How to verify a change
 
@@ -77,6 +81,8 @@ util/
   ldJson.ts                 safe JSON-LD serialisation (kept tiny: it ships to the browser)
   textRoute.ts              helper for the text routes (headers, 503 on API outage)
   session.ts                the desktop console challenge's API client
+  contact.ts                contact form rules, shared by the form and pages/api/contact.ts (unit-tested)
+  tracking.ts               cookie consent, Google and LinkedIn tags, lead conversions (portfolio pages only)
   structuredData.ts         schema.org graph builders
   markdown.ts               llms.txt and the .md twins
 components/

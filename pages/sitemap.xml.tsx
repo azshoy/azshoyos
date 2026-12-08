@@ -13,6 +13,8 @@ export const getServerSideProps = textRoute("application/xml; charset=utf-8", ({
     ...Object.values(projects).map((p) => itemPath('projects', p)),
     "/portfolio/people",
     ...Object.values(people).map((p) => itemPath('people', p)),
+    "/portfolio/contact",
+    "/portfolio/privacy",
   ]
   return {body: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

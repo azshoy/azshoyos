@@ -29,7 +29,8 @@ export const Landing = ({caseStudies, team, services}: LandingProps) => {
       </h1>
 
       <div className={styles.landingActions}>
-        <a className={styles.primaryButton} href={`mailto:${org.email}`}><MailIcon/>Email {org.email}</a>
+        <Link className={styles.primaryButton} href={"/portfolio/contact"}><MailIcon/>Tell us about your project</Link>
+        <a className={styles.textLink} href={`mailto:${org.email}`}>{org.email}</a>
         <CopyValue value={org.telephone} label={"phone number"}/>
       </div>
 

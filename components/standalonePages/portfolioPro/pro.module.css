@@ -1665,3 +1665,288 @@ h3.articleHeading { font-size: 1.1rem; margin-top: 2rem; }
   /* The email button stands clear of the contact details under it. */
   .headFacts { margin-top: 0.75rem; }
 }
+
+/* ---------- contact form, privacy notice, cookie banner ---------- */
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page a.textLink {
+  color: var(--pro-accent);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.page a.textLink:hover { text-decoration: underline; }
+
+.footerLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.page .footerLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.page .footerLink:hover { color: var(--pro-text); text-decoration: underline; }
+
+/* Intro and company facts on the left, the form on the right; on phones the
+   form comes straight after the intro, so an ad visitor sees it first. */
+.contactPage {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  grid-template-areas: "intro form" "facts form" ". form";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 4rem;
+  align-items: start;
+  padding-top: 1rem;
+}
+
+.contactIntro { grid-area: intro; }
+.contactPage > form, .contactPage > .formDone { grid-area: form; }
+.contactPage > .contactFacts { grid-area: facts; }
+
+.contactFacts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  margin-top: 2rem;
+  font-size: 0.92rem;
+}
+
+.contactFacts dt { color: var(--pro-faint); }
+.contactFacts a { color: var(--pro-accent); }
+
+.contactForm,
+.formDone {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.75rem;
+  border: 1px solid var(--pro-border);
+  border-radius: var(--pro-radius);
+  background-color: var(--pro-surface);
+}
+
+.formDone:focus { outline: none; }
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.fieldOptional,
+.fieldHint {
+  color: var(--pro-muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.fieldHint a { color: var(--pro-accent); }
+
+.input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--pro-border-strong);
+  border-radius: var(--pro-radius-sm);
+  background-color: var(--pro-bg);
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  transition: border-color var(--pro-motion), box-shadow var(--pro-motion);
+}
+
+textarea.input { resize: vertical; min-height: 9rem; line-height: 1.5; }
+
+.input:focus {
+  outline: none;
+  border-color: var(--pro-accent);
+  box-shadow: 0 0 0 3px var(--pro-accent-soft);
+}
+
+.input[aria-invalid="true"] { border-color: #c0362c; }
+
+.fieldError {
+  color: #c0362c;
+  font-size: 0.85rem;
+}
+
+:global([data-pro-theme="dark"]) .fieldError { color: #f08a80; }
+@media (prefers-color-scheme: dark) {
+  :global(html:not([data-pro-theme="light"])) .fieldError { color: #f08a80; }
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.submitButton,
+.consentButton {
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--pro-accent);
+  border-radius: var(--pro-radius-sm);
+  background-color: var(--pro-accent);
+  color: var(--pro-bg);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color var(--pro-motion);
+}
+
+.submitButton:hover:not(:disabled),
+.consentButton:hover {
+  background-color: color-mix(in srgb, var(--pro-accent) 85%, var(--pro-text));
+}
+
+.submitButton:disabled { opacity: 0.7; cursor: progress; }
+
+.submitButton:focus-visible,
+.consentButton:focus-visible,
+.consentLink:focus-visible,
+.page .footerLink:focus-visible {
+  outline: 2px solid var(--pro-accent);
+  outline-offset: 3px;
+}
+
+.formFailed {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #c0362c;
+  background-color: var(--pro-bg);
+  font-size: 0.92rem;
+}
+
+.formFailed a { color: var(--pro-accent); font-weight: 600; }
+
+/* The privacy notice: plain long-form text. */
+.prose {
+  max-width: var(--pro-measure);
+  padding-top: 1rem;
+}
+
+.prose h2 {
+  margin: 2rem 0 0.5rem;
+  font-family: var(--pro-display);
+  font-size: 1.2rem;
+  font-weight: 620;
+}
+
+.prose p, .prose li { color: var(--pro-text); line-height: 1.6; }
+.prose p + p { margin-top: 0.75rem; }
+.prose ul { margin: 0.5rem 0 0.75rem 1.25rem; list-style: disc; }
+.prose li + li { margin-top: 0.35rem; }
+.prose a { color: var(--pro-accent); }
+.prose code { font-family: var(--pro-mono); font-size: 0.88em; }
+
+/* Cookie banner: bottom corner, never covers the header or the page's own buttons on desktop. */
+.consent {
+  position: fixed;
+  z-index: 50;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--pro-border-strong);
+  border-radius: var(--pro-radius);
+  background-color: var(--pro-bg);
+  box-shadow: 0 8px 30px rgba(16, 24, 40, 0.16);
+  font-size: 0.9rem;
+  animation: rise 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.consentTitle {
+  font-family: var(--pro-display);
+  font-size: 1.05rem;
+  font-weight: 620;
+}
+
+.consentText { margin: 0.35rem 0 0.9rem; color: var(--pro-muted); }
+.consentText a { color: var(--pro-accent); }
+
+.consentChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.consentChoice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  color: var(--pro-muted);
+}
+
+.consentChoice b { color: var(--pro-text); }
+.consentChoice input { margin-top: 0.2rem; accent-color: var(--pro-accent); }
+
+.consentActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.consentActions .consentButton { flex: 1 1 0; }
+
+.consentLink {
+  flex: 1 0 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--pro-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (max-width: 60rem) {
+  .contactPage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "form" "facts"; grid-template-rows: auto; row-gap: 0; }
+  .contactPage > form, .contactPage > .formDone { margin-top: 1.75rem; }
+}
+
+@media (max-width: 36rem) {
+  .fieldRow { grid-template-columns: minmax(0, 1fr); }
+  .contactForm, .formDone { padding: 1.25rem; }
+  .consent { right: 1rem; bottom: 1rem; }
+}
