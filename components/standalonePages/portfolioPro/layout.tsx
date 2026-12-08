@@ -7,6 +7,7 @@ import {ReactNode} from "react";
 import {CopyValue} from "@/components/standalonePages/portfolioPro/copyValue";
 import {SeoHead} from "@/components/seo/SeoHead";
 import {org} from "@/util/site";
+import {ConsentBanner, CookieSettingsLink} from "@/components/standalonePages/portfolioPro/consent";
 
 
 type ProLayoutProps = {
@@ -77,10 +78,10 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
                 </Link>
               ))}
             </nav>
-            <a className={styles.contactButton} href={`mailto:${org.email}`} aria-label={`Contact az.sh: ${org.email}`}>
+            <Link className={styles.contactButton} href={"/portfolio/contact"} aria-label={"Contact az.sh"}>
               <MailIcon/>
               <span className={styles.contactButtonText}>Contact</span>
-            </a>
+            </Link>
             <ThemeToggle/>
           </div>
         </div>
@@ -91,9 +92,14 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
           <span>
             {org.legalName} · Business ID {org.businessId} · {org.locations.join(" and ")}, Finland
           </span>
-          <CopyValue value={org.email} label={"email address"}/>
+          <span className={styles.footerLinks}>
+            <CopyValue value={org.email} label={"email address"}/>
+            <Link className={styles.footerLink} href={"/portfolio/privacy"}>Privacy</Link>
+            <CookieSettingsLink/>
+          </span>
         </div>
       </footer>
+      <ConsentBanner/>
     </div>
   )
 }

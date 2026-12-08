@@ -66,6 +66,7 @@ const header = (data: Portfolio) => [
   "",
   "## Contact",
   "",
+  `- Contact form: ${absoluteUrl("/portfolio/contact")} (add \`?topic=<service name>\` to preselect a service)`,
   `- Email: ${org.email}`,
   `- Phone: ${org.telephone}`,
   `- What to include: ${org.contactBrief}`,

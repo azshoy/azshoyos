@@ -158,7 +158,18 @@ export const portfolioGraph = (title: string, description: string, members: Memb
   )
 }
 
-export const listGraph = (target: Target, items: ItemDict, title: string, description: string) => {
+// /portfolio/contact and /portfolio/privacy: a page about the company.
+export const companyPageGraph = (type: "ContactPage" | "WebPage", path: string, crumb: string, title: string, description: string) => {
+  const url = absoluteUrl(path)
+  return graph(
+    websiteNode(),
+    organizationNode(),
+    page(type, url, title, description, {breadcrumb: ref(ids.breadcrumb(url)), about: ref(ids.org)}),
+    crumbs(url, [portfolioCrumb, {name: crumb, path}]),
+  )
+}
+
+export const listGraph =(target: Target, items: ItemDict, title: string, description: string) => {
   const url = absoluteUrl(`/portfolio/${target}`)
   return graph(
     websiteNode(),
