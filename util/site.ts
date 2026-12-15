@@ -42,7 +42,7 @@ export const org = {
   tagline: "Software engineering and design from Finland",
   summary: "az.sh (az.sh Oy) is a software engineering and design consultancy from Oulu and Helsinki, Finland. "
     + "We take ownership of whole products and platforms, end to end: architecture, implementation, infrastructure, testing and design, "
-    + "for SaaS and Web3 clients.",
+    + "for SaaS and Web3 clients. We also develop embedded software and FPGA logic.",
   howWeWork: "We work with AI coding agents every day, under human review and automated quality gates, "
     + "and we build software that agents can use: this site publishes llms.txt, a Markdown version of every page and JSON-LD, "
     + "and its public repository carries an AGENTS.md and a CI smoke test.",
@@ -54,7 +54,8 @@ export type Service = {
   name: string
   detail: string
   // `role`: the profile whose job title contains this word; the team list if none does.
-  evidence: {project: string} | {role: string} | {url: string}
+  // `page`: this service's own page on this site.
+  evidence: {project: string} | {role: string} | {url: string} | {page: string}
 }
 
 // Ordered by how much published evidence stands behind each line. Kept in line
@@ -69,6 +70,11 @@ export const services: Service[] = [
     name: "Fullstack product development",
     detail: "real-time SaaS products in Go, TypeScript, Next.js and React, from first commit to production",
     evidence: {project: "HuudotOnlineVehicleAuctionPlatform"},
+  },
+  {
+    name: "Embedded systems",
+    detail: "embedded software in C and C++, embedded Linux with Yocto, and FPGA design in VHDL on Xilinx/AMD hardware",
+    evidence: {page: "/services/embedded-systems"},
   },
   {
     name: "Cloud platforms and DevOps",
@@ -89,11 +95,6 @@ export const services: Service[] = [
     name: "AI-assisted delivery and agent-ready software",
     detail: "delivery with AI coding agents under human review and CI quality gates, plus codebases, docs and websites that agents can read and work in (llms.txt, Markdown twins, JSON-LD, AGENTS.md)",
     evidence: {url: "https://github.com/azshoy/azshoyos"},
-  },
-  {
-    name: "Embedded systems",
-    detail: "C/C++, VHDL and Yocto on Xilinx/AMD hardware",
-    evidence: {role: "Embedded"},
   },
 ]
 

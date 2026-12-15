@@ -67,7 +67,7 @@ const Privacy = () => (
       </p>
 
       <h2 id={"cookies"}>Cookies and similar storage</h2>
-      <p>Without your consent, the portfolio pages (everything under <code>/portfolio</code> and <code>/fi</code>) store only:</p>
+      <p>Without your consent, the portfolio pages (everything under <code>/portfolio</code>, <code>/services</code> and <code>/fi</code>) store only:</p>
       <ul>
         <li><code>pro-theme</code> in your browser&apos;s local storage, if you pick light or dark mode, until you clear your browser data;</li>
         <li><code>azsh-consent</code> in your browser&apos;s local storage: your cookie choice. After 12 months we ask again.</li>

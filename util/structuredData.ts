@@ -3,7 +3,7 @@ import {asPerson} from "@/components/standalonePages/portfolioPro/personSections
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {absoluteUrl, org, plainRole, services, siteUrl} from "@/util/site";
 import {itemPath, RelatedItem, Target} from "@/util/portfolio";
-import {FiPage, fiPath} from "@/util/fi";
+import {ServicePage, servicePath} from "@/util/servicePages";
 
 
 // schema.org JSON-LD. Each page emits one @graph whose nodes point at each
@@ -31,6 +31,8 @@ export type Member = {url: string, name: string, jobTitle?: string | null}
 const memberNode = (m: Member): Node => ({
   "@type": "Person", "@id": ids.person(m.url), name: m.name, jobTitle: plainRole(m.jobTitle), url: m.url, worksFor: ref(ids.org),
 })
+
+const areaServed = [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}]
 
 // People in the portfolio, as Person ids, so the company node lists its team.
 export const organizationNode = (members: Member[] = []): Node => ({
@@ -61,7 +63,7 @@ export const organizationNode = (members: Member[] = []): Node => ({
   },
   address: {"@type": "PostalAddress", ...org.address},
   location: org.locations.map((name) => ({"@type": "Place", name: `${name}, Finland`})),
-  areaServed: [{"@type": "Country", name: "Finland"}, {"@type": "Place", name: "European Union"}],
+  areaServed,
   sameAs: org.sameAs,
   knowsAbout: services.map((s) => s.name),
   // `member`, not `employee`: the people listed include associates, and the
@@ -170,14 +172,15 @@ export const companyPageGraph = (type: "ContactPage" | "WebPage", path: string, 
   )
 }
 
-// /fi/<slug>: one service, described in Finnish.
-export const fiServiceGraph = (p: FiPage) => {
-  const url = absoluteUrl(fiPath(p))
+// /services/<slug> and /fi/<slug>: one service.
+export const serviceGraph = (p: ServicePage, person?: Member) => {
+  const url = absoluteUrl(servicePath(p))
   return graph(
     websiteNode(),
     orgStub(),
     page("WebPage", url, p.title, p.description, {
-      inLanguage: "fi", breadcrumb: ref(ids.breadcrumb(url)), mainEntity: ref(`${url}#service`),
+      inLanguage: p.lang, breadcrumb: ref(ids.breadcrumb(url)), mainEntity: ref(`${url}#service`),
+      ...(person ? {mentions: ref(ids.person(person.url))} : {}),
     }),
     {
       "@type": "Service",
@@ -186,10 +189,11 @@ export const fiServiceGraph = (p: FiPage) => {
       description: p.lede,
       url,
       provider: ref(ids.org),
-      areaServed: {"@type": "Country", name: "Finland"},
-      availableChannel: {"@type": "ServiceChannel", serviceUrl: `${url}#yhteys`, availableLanguage: org.languages},
+      areaServed,
+      availableChannel: {"@type": "ServiceChannel", serviceUrl: `${url}#${p.lang === "fi" ? "yhteys" : "contact"}`, availableLanguage: org.languages},
     },
-    crumbs(url, [portfolioCrumb, {name: p.name, path: fiPath(p)}]),
+    ...(person ? [memberNode(person)] : []),
+    crumbs(url, [portfolioCrumb, {name: p.name, path: servicePath(p)}]),
   )
 }
 
@@ -242,7 +246,9 @@ export const personGraph = (item: Item, description: string) => {
       // Interests are hobbies, not expertise.
       knowsAbout: Object.entries(item.tags ?? {}).filter(([g]) => g !== 'interests').flatMap(([, v]) => v ?? []).filter(Boolean),
       knowsLanguage: p?.languages,
-      sameAs: httpUrls((p?.links ?? []).map((l) => l.url)),
+      // Profile links (LinkedIn, GitHub, homepage) come with an icon; a thesis or a
+      // page of this site does not, and is not the person.
+      sameAs: httpUrls((p?.links ?? []).filter((l) => l.icon).map((l) => l.url)),
     },
     crumbs(url, [portfolioCrumb, listCrumb('people'), {name: item.title, path: itemPath('people', item)}]),
   )

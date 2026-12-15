@@ -6,7 +6,7 @@ import {ThemeToggle, themeBootScript} from "@/components/standalonePages/portfol
 import {ReactNode, useEffect} from "react";
 import {CopyValue} from "@/components/standalonePages/portfolioPro/copyValue";
 import {SeoHead} from "@/components/seo/SeoHead";
-import {org} from "@/util/site";
+import {absoluteUrl, org} from "@/util/site";
 import {Lang, LangContext} from "@/util/lang";
 import {ConsentBanner, CookieSettingsLink} from "@/components/standalonePages/portfolioPro/consent";
 
@@ -22,6 +22,8 @@ type ProLayoutProps = {
   jsonLd?: object
   // This page's Markdown twin (see pages/md), for agents.
   markdownPath?: string
+  // The same page in other languages (hreflang), itself included.
+  alternates?: {hrefLang: string, path: string}[]
   image?: string
   noindex?: boolean
   ogType?: 'website' | 'article' | 'profile'
@@ -51,7 +53,7 @@ const chrome = {
     businessId: "Y-tunnus", places: "Oulu ja Helsinki", email: "sähköpostiosoite", privacy: "Tietosuoja (englanniksi)"},
 }
 
-export const ProLayout = ({active, lang = "en", title, description, jsonLd, markdownPath, image, noindex, ogType, children}: ProLayoutProps) => {
+export const ProLayout = ({active, lang = "en", title, description, jsonLd, markdownPath, alternates, image, noindex, ogType, children}: ProLayoutProps) => {
   const t = chrome[lang]
   // pages/_document.tsx sets <html lang> on a full load; this keeps it right
   // when people move between the languages without one.
@@ -64,6 +66,7 @@ export const ProLayout = ({active, lang = "en", title, description, jsonLd, mark
     <div className={styles.page}>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        {alternates?.map((a) => <link key={a.hrefLang} rel="alternate" hrefLang={a.hrefLang} href={absoluteUrl(a.path)}/>)}
       </Head>
       <SeoHead
         title={title}

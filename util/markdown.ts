@@ -3,7 +3,7 @@ import {imageToken, isSectionHeading, listParts, partHeading} from "@/components
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {absoluteUrl, org, plainRole, Service, services} from "@/util/site";
-import {FiPage, fiPages, fiPath, FiSection} from "@/util/fi";
+import {pagesIn, Section, ServicePage, servicePath} from "@/util/servicePages";
 import {itemPath, personWithRole, Portfolio, proofHref, RelatedItem, summaryOf, teamOf, workTagsOf} from "@/util/portfolio";
 
 
@@ -44,6 +44,7 @@ const serviceLine = (s: Service, data: Portfolio) => {
   const proof = "project" in s.evidence ? projects[s.evidence.project] : undefined
   const person = "role" in s.evidence ? personWithRole(data.people, s.evidence.role) : undefined
   const where = proof ? link(proof.title, itemPath('projects', proof))
+    : "page" in s.evidence ? `[${s.name} at az.sh](${absoluteUrl(s.evidence.page)})`
     : person ? link(person.title, itemPath('people', person))
     : "url" in s.evidence ? `[${s.evidence.url.replace(/^https:\/\//, "")}](${s.evidence.url})`
     : link("the team", "/portfolio/people")
@@ -88,24 +89,30 @@ const personSummary = (p: Item) => {
 const personLine = (p: Item) =>
   `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline(personSummary(p))}`
 
-// A Finnish service page (util/fi.ts) as Markdown.
-export const fiMarkdown = (p: FiPage, projects: ItemDict, level = 1) => {
+// A service page (util/servicePages.ts) as Markdown.
+export const serviceMarkdown = (p: ServicePage, {projects, people}: Portfolio, level = 1) => {
   const h = "#".repeat(level)
-  const section = (s: FiSection) => [`${h}# ${s.heading}`, ...(s.text ?? []), s.list ? s.list.map((l) => `- ${l}`).join("\n") : ""]
+  const section = (s: Section) => [`${h}# ${s.heading}`, ...(s.text ?? []), s.list ? s.list.map((l) => `- ${l}`).join("\n") : ""]
   const href = proofHref(p, projects)
+  const person = p.person ? personWithRole(people, p.person.role) : undefined
+  const fi = p.lang === "fi"
   return [
     `${h} ${p.h1}`,
     `> ${p.lede}`,
     ...p.sections.flatMap(section),
     ...section(p.proof),
     href ? `[${p.proof.linkLabel}](${/^https:/.test(href) ? href : absoluteUrl(href)})` : "",
-    `${h}# Usein kysyttyä`,
+    ...(p.person ? section(p.person) : []),
+    p.person && person ? `[${p.person.linkLabel}](${absoluteUrl(itemPath('people', person))})` : "",
+    `${h}# ${fi ? "Usein kysyttyä" : "Common questions"}`,
     ...p.faq.flatMap((f) => [`**${f.q}**`, f.a]),
     level === 1
-      ? `---\n\n${org.legalName} · Y-tunnus ${org.businessId} · ${org.email} · ${org.telephone} · HTML-versio: ${absoluteUrl(fiPath(p))} · Sivuston hakemisto: ${absoluteUrl("/llms.txt")}\n`
-      : `Sivu: ${absoluteUrl(fiPath(p))}\n`,
+      ? `---\n\n${org.legalName} · ${fi ? "Y-tunnus" : "Business ID"} ${org.businessId} · ${org.email} · ${org.telephone} · ${fi ? "HTML-versio" : "HTML version"}: ${absoluteUrl(servicePath(p))} · ${fi ? "Sivuston hakemisto" : "Site index"}: ${absoluteUrl("/llms.txt")}\n`
+      : `${fi ? "Sivu" : "Page"}: ${absoluteUrl(servicePath(p))}\n`,
   ].filter(Boolean).join("\n\n")
 }
+
+const serviceIndexLine = (p: ServicePage) => `- ${link(p.name, `${servicePath(p)}.md`)}: ${p.description}`
 
 export const llmsTxt = (data: Portfolio) => [
   ...header(data),
@@ -118,9 +125,13 @@ export const llmsTxt = (data: Portfolio) => [
   "",
   ...Object.values(data.people).map(personLine),
   "",
+  "## Service pages",
+  "",
+  ...pagesIn("en").map(serviceIndexLine),
+  "",
   "## Palvelut suomeksi",
   "",
-  ...fiPages.map((p) => `- ${link(p.name, `${fiPath(p)}.md`)}: ${p.description}`),
+  ...pagesIn("fi").map(serviceIndexLine),
   "",
   "## Optional",
   "",
@@ -138,9 +149,12 @@ export const llmsFullTxt = (data: Portfolio) => [
   "",
   ...Object.values(data.people).map(personLine),
   "",
+  "## Service pages",
+  "",
+  ...pagesIn("en").map((p) => serviceMarkdown(p, data, 3)),
   "## Palvelut suomeksi",
   "",
-  ...fiPages.map((p) => fiMarkdown(p, data.projects, 3)),
+  ...pagesIn("fi").map((p) => serviceMarkdown(p, data, 3)),
 ].join("\n")
 
 const footer = (path: string) => [

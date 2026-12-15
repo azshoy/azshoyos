@@ -1,32 +1,17 @@
-// The Finnish service pages (/fi/<slug>), their Markdown twins and the
-// "Palvelut suomeksi" part of llms.txt all read this file.
+import {thesisUrl} from "./en.ts"
+import type {ServicePage} from "./servicePages.ts"
+
+// The text of the Finnish service pages (/fi/<slug>); see util/servicePages.ts.
 //
 // Every fact here is a translation of something the portfolio API or util/site.ts
 // already says in English. When a number changes there, change it here too.
 // No city or keyword variants: near-copies of these pages count as spam.
 
-export type FiSection = {heading: string, text?: string[], list?: string[]}
-
-export type FiPage = {
-  slug: string
-  // A service name in util/site.ts: preselects the area in the contact form.
-  topic: string
-  // Short name for links, breadcrumbs and llms.txt.
-  name: string
-  title: string
-  description: string
-  h1: string
-  lede: string
-  sections: FiSection[]
-  // The page that proves it: a portfolio API id, or an outside URL.
-  proof: FiSection & {source: {project: string} | {url: string}, linkLabel: string}
-  faq: {q: string, a: string}[]
-}
-
 const languageAnswer = "Suomeksi tai englanniksi, kumpi tiimillenne sopii paremmin. Olemme Oulussa ja Helsingissä."
 
-export const fiPages: FiPage[] = [
+export const fiPages: ServicePage[] = [
   {
+    lang: "fi",
     slug: "testiautomaatio",
     topic: "Test automation and quality assurance",
     name: "Testiautomaatio",
@@ -83,6 +68,7 @@ export const fiPages: FiPage[] = [
     ],
   },
   {
+    lang: "fi",
     slug: "ohjelmistokehitys",
     topic: "Fullstack product development",
     name: "Ohjelmistokehitys",
@@ -140,6 +126,7 @@ export const fiPages: FiPage[] = [
     ],
   },
   {
+    lang: "fi",
     slug: "tekoalyavusteinen-ohjelmistokehitys",
     topic: "AI-assisted delivery and agent-ready software",
     name: "Tekoälyavusteinen ohjelmistokehitys",
@@ -196,7 +183,87 @@ export const fiPages: FiPage[] = [
       {q: "Millä kielellä työskentelette?", a: languageAnswer},
     ],
   },
+  {
+    lang: "fi",
+    slug: "sulautetut-jarjestelmat",
+    twin: "embedded-systems",
+    topic: "Embedded systems",
+    name: "Sulautetut järjestelmät",
+    title: "Sulautetut järjestelmät ja FPGA-suunnittelu · az.sh",
+    description: "Sulautettujen järjestelmien ohjelmistokehitystä Oulusta: C ja C++, sulautettu Linux Yoctolla ja FPGA-suunnittelu VHDL:llä Xilinx/AMD-piireille.",
+    h1: "Sulautetut järjestelmät ja FPGA-suunnittelu laitteesta pilveen",
+    lede: "az.sh on ohjelmistotalo Oulusta ja Helsingistä. Teemme laitteenne ohjelmiston ja FPGA-logiikan: sulautetut ohjelmistot C:llä ja C++:lla, sulautetun Linuxin Yoctolla ja FPGA-suunnittelun VHDL:llä. Sama tiimi voi rakentaa myös laitteen taustajärjestelmän, käyttöliittymän ja testit.",
+    sections: [
+      {
+        heading: "Milloin meistä on apua",
+        list: [
+          "Tuotteenne vaatii sulautettujen järjestelmien tai FPGA-suunnittelun osaamista, jota omassa tiimissä ei ole tai on liian vähän.",
+          "FPGA on täynnä, tai sen toiminnan vaihtaminen vaatii koko järjestelmän uudelleenkäynnistyksen.",
+          "Laitteen Linux-levykuvaa on vaikea rakentaa uudelleen, ja vain yksi ihminen osaa sen.",
+          "Laite toimii, mutta siltä puuttuu vielä pilvipalvelu tai käyttöliittymä.",
+        ],
+      },
+      {
+        heading: "Sulautetut ohjelmistot C:llä ja C++:lla",
+        text: ["Teemme laiteohjelmiston (firmware), joka ohjaa laitteistoa, ja sovellukset, jotka toimivat sen päällä. Voimme aloittaa alusta tai jatkaa koodia, jonka joku muu on kirjoittanut."],
+      },
+      {
+        heading: "Sulautettu Linux Yoctolla",
+        text: ["Rakennamme laitteen Linux-levykuvan Yoctolla: ytimen, kirjastot ja oman ohjelmistonne. Dokumentoimme työvaiheet, jotta tiiminne voi rakentaa levykuvan uudelleen ilman meitä. Voimme myös automatisoida sen käännöspalvelimelle."],
+      },
+      {
+        heading: "FPGA-suunnittelu VHDL:llä",
+        text: ["Suunnittelemme FPGA-logiikan VHDL:llä ja toteutamme sen Vivadolla Xilinx/AMD-piireille. Teemme myös osittaista uudelleenohjelmointia (partial reconfiguration, AMD:n nykyisellä nimellä Dynamic Function eXchange eli DFX): osa piiristä saa uuden logiikan, ja muu piiri jatkaa toimintaansa."],
+      },
+      {
+        heading: "Testit ja ohjelmistot laitteen ympärille",
+        list: [
+          "Laiteohjelmiston automaattiset käännökset ja testit.",
+          "Taustajärjestelmät Go-kielellä ja käyttöliittymät TypeScriptillä ja Reactilla.",
+          "Pilvi-infrastruktuuri Kubernetesilla, koodina määriteltynä.",
+        ],
+      },
+      {
+        heading: "Ohjelmisto, FPGA vai oma piiri?",
+        text: [
+          "Prosessorilla ajettavaa ohjelmistoa on helpointa muuttaa. FPGA sopii työhön, johon prosessori on liian hidas, ja sen logiikkaa voi muuttaa myöhemminkin. Oma piiri (ASIC) kuluttaa samassa työssä yleensä vähemmän energiaa, mutta sen suunnittelu maksaa paljon enemmän eikä valmista piiriä voi enää muuttaa.",
+          "Monessa tuotteessa näitä käytetään rinnakkain. Kannattaa päättää varhain, mitä tehdään ohjelmistolla ja mitä laitteistolla, koska työnjakoa on kallista muuttaa myöhemmin.",
+        ],
+      },
+    ],
+    proof: {
+      heading: "Esimerkki: radion aaltomuoto vaihtuu sekunneissa",
+      text: [
+        "Ohjelmistoradion piti vaihtaa aaltomuotoa nopeasti niin, ettei kaikkia aaltomuotoja tarvitsisi pitää FPGA-piirillä yhtä aikaa. Visa Seppänen teki aiemmassa työssään, osana radiotuotteen kehitystä, toimivan kokeiluversion (proof of concept), jossa Xilinxin Zynq UltraScale+ -piiri ohjelmoidaan osittain uudelleen, ja kirjoitti aiheesta julkisen diplomityön (Oulun yliopisto, 2019).",
+        "Tulokset ovat kehitysvaiheen testeistä, eivät valmiista tuotteesta:",
+      ],
+      list: [
+        "Aaltomuoto vaihtui muutamassa sekunnissa. Aiemmissa versioissa koko järjestelmä piti käynnistää uudelleen, mikä saattoi kestää minuutteja.",
+        "Kun aaltomuotoja oli kolme ja niistä kaksi käytössä yhtä aikaa, FPGA:n ohjelmointitiedostot veivät yhteensä 47 megatavua. Ilman osittaista uudelleenohjelmointia ne veivät 85 megatavua.",
+        "Yhteys FPGA-piiriin säilyi vaihdon ajan. Vaihdettava aaltomuoto oli hetken poissa käytöstä.",
+      ],
+      source: {url: thesisUrl},
+      linkLabel: "Lue diplomityö (Oulun yliopisto, englanniksi)",
+    },
+    person: {
+      role: "Embedded",
+      heading: "Kuka työn tekee",
+      text: ["Sulautettujen järjestelmien asiantuntijamme on Visa Seppänen. Visa on työskennellyt laitteiden parissa vuodesta 2017 sekä tuoteyrityksissä että konsulttina:"],
+      list: [
+        "Radiolaitteet: FPGA-kehitystä ja tuotetestausta.",
+        "Optiset mittalaitteet: kehitystyötä laitteistosta sitä ohjaavaan ohjelmistoon.",
+        "Konsultointi: sulautettujen järjestelmien kehitystä asiakasyrityksille.",
+        "Diplomi-insinööri, sulautetut järjestelmät, Oulun yliopisto.",
+      ],
+      linkLabel: "Visan profiili (englanniksi)",
+    },
+    faq: [
+      {q: "Millä laitteistolla työskentelette?", a: "FPGA-kokemuksemme on AMD:n Xilinx-piireistä, kuten Zynq UltraScale+ -piiristä, jossa prosessorit ja FPGA ovat samalla piirillä. Jos käytätte jotain muuta, kertokaa mitä, niin sanomme suoraan, olemmeko oikeita tekijöitä."},
+      {q: "Voitteko tulla mukaan käynnissä olevaan projektiin?", a: "Voimme. Otamme vastuun yhdestä osasta, kuten FPGA-logiikasta tai Yocto-ympäristöstä, tai työskentelemme osana omaa tiimiänne."},
+      {q: "Mikä on hyvä ensimmäinen projekti?", a: "Pieni, selvästi rajattu työ, jonka tuloksen voitte tarkistaa itse. Esimerkiksi dokumentoitu Yocto-ympäristö, jota oma tiiminne osaa käyttää, yksi FPGA-lohko testeineen tai arvio siitä, mitä kannattaa tehdä ohjelmistolla ja mitä FPGA:lla. Sen jälkeen tiedätte, miten työskentelemme, ja voitte päättää jatkosta."},
+      {q: "Voitteko tehdä myös laitteen pilvipalvelun?", a: "Voimme. Tiimimme rakentaa ja ylläpitää taustajärjestelmiä, käyttöliittymiä ja Kubernetes-ympäristöjä, esimerkiksi ajoneuvojen verkkohuutokauppa Huudoille. Laitteen ohjelmisto ja sen taustalla toimiva palvelu voivat tulla samalta tiimiltä."},
+      {q: "Mitä ensimmäiseen viestiin kannattaa kirjoittaa?", a: "Mitä laite tekee, missä vaiheessa se on (idea, kehityksessä vai jo käytössä) ja milloin tarvitsette apua. Jos tiedätte prosessorin tai FPGA-piirin mallin, mainitkaa sekin. Valmista määrittelyä ei tarvita."},
+      {q: "Millä kielellä työskentelette?", a: languageAnswer},
+    ],
+  },
 ]
-
-export const fiPath = (p: {slug: string}) => `/fi/${p.slug}`
-export const fiPageOf = (slug: string) => fiPages.find((p) => p.slug === slug)

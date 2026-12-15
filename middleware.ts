@@ -7,7 +7,7 @@ import {NextRequest, NextResponse} from "next/server";
 //   /index.md, /portfolio.md                    -> /md/home, /md/portfolio (the site index)
 //   /portfolio/projects.md, /portfolio/people.md -> /md/projects, /md/people
 //   /portfolio/<projects|people>/<slug>.md      -> /md/<projects|people>/<slug>
-//   /fi/<slug>.md                               -> /md/fi/<slug>
+//   /<services|fi>/<slug>.md                    -> /md/<services|fi>/<slug>
 //
 // Middleware rather than next.config rewrites: rewrites ship route-matching
 // code to every browser (about 5 kB, on the desktop too), and this matcher
@@ -15,10 +15,10 @@ import {NextRequest, NextResponse} from "next/server";
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname.replace(/\.md$/, "")
   const item = path.match(/^\/portfolio\/(projects|people)(?:\/([^/]+))?$/)
-  const fi = path.match(/^\/fi\/([^/]+)$/)
+  const service = path.match(/^\/(services|fi)\/([^/]+)$/)
   const url = req.nextUrl.clone()
   url.pathname = item ? `/md/${item[1]}${item[2] ? `/${item[2]}` : ""}`
-    : fi ? `/md/fi/${fi[1]}`
+    : service ? `/md/${service[1]}/${service[2]}`
     : path === "/portfolio" ? "/md/portfolio"
     : "/md/home"
   return NextResponse.rewrite(url)
@@ -31,8 +31,8 @@ export const config = {
     {source: "/portfolio/:target(projects|people)/:slug.md"},
     {source: "/portfolio/:target(projects|people).md"},
     {source: "/:page(index|portfolio).md"},
-    {source: "/fi/:slug.md"},
-    {source: "/fi/:slug", has: [{type: "header", key: "accept", value: ".*text/markdown.*"}]},
+    {source: "/:target(services|fi)/:slug.md"},
+    {source: "/:target(services|fi)/:slug", has: [{type: "header", key: "accept", value: ".*text/markdown.*"}]},
     {source: "/portfolio/:target(projects|people)/:slug", has: [{type: "header", key: "accept", value: ".*text/markdown.*"}]},
     {source: "/portfolio/:target(projects|people)", has: [{type: "header", key: "accept", value: ".*text/markdown.*"}]},
     {source: "/portfolio", has: [{type: "header", key: "accept", value: ".*text/markdown.*"}]},

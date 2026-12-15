@@ -87,24 +87,31 @@ const main = async () => {
     check(`${path} links its Markdown twin`, r.body.includes(`rel="alternate" type="text/markdown" href="${loc}.md"`))
   }
 
-  // The Finnish service pages: Finnish throughout, with the form on the page.
-  const finnish = locs.map(local).filter((p) => p.startsWith("/fi/"))
-  check("sitemap lists the Finnish service pages", finnish.length >= 3, finnish.join(" "))
-  for (const path of finnish) {
-    const r = await htmlPage(path, ["WebPage", "Service", "BreadcrumbList"], "fi")
-    check(`${path} has the form in Finnish`, r.body.includes('name="message"') && r.body.includes("Lähetä viesti"))
+  // The service pages: one language throughout, with the form on the page.
+  const servicePaths = locs.map(local).filter((p) => /^\/(fi|services)\//.test(p))
+  check("sitemap lists the service pages in both languages", servicePaths.filter((p) => p.startsWith("/fi/")).length >= 4 && servicePaths.includes("/services/embedded-systems"), servicePaths.join(" "))
+  for (const path of servicePaths) {
+    const fi = path.startsWith("/fi/")
+    const r = await htmlPage(path, ["WebPage", "Service", "BreadcrumbList"], fi ? "fi" : "en")
+    check(`${path} has the form in its language`, r.body.includes('name="message"') && r.body.includes(fi ? "Lähetä viesti" : "Send message"))
     check(`${path} preselects its service in the form`, /<option value="[^"]+" selected=""/.test(r.body))
-    check(`${path} links its proof`, /Lue koko referenssi|Katso lähdekoodi/.test(r.body))
+    check(`${path} links its proof`, /Lue koko referenssi|Katso lähdekoodi|Lue diplomityö|Read the thesis/.test(r.body))
     const md = await get(`${path}.md`)
     check(`${path}.md is Markdown with a canonical Link`, md.status === 200 && md.type.includes("text/markdown") && md.body.startsWith("# ") && md.link.includes(`<${site}${path}>`), `${md.status} ${md.type}`)
     const neg = await get(path, {accept: "text/markdown"})
     check(`${path} with Accept: text/markdown returns Markdown`, neg.type.includes("text/markdown"), neg.type)
   }
+  for (const path of ["/services/embedded-systems", "/fi/sulautetut-jarjestelmat"]) {
+    const r = await get(path)
+    const tags = [...r.body.matchAll(/hrefLang="([^"]+)" href="([^"]+)"/gi)].map((m) => `${m[1]} ${m[2]}`)
+    check(`${path} has hreflang for both languages and a default`, ["en https://azsh.fi/services/embedded-systems", "fi https://azsh.fi/fi/sulautetut-jarjestelmat", "x-default https://azsh.fi/services/embedded-systems"].every((t) => tags.includes(t)), tags.join(", "))
+    check(`${path} links the person who does the work`, /href="\/portfolio\/people\/visa-seppanen"/.test(r.body))
+  }
   const noFinnish = await get("/fi/ei-ole")
   check("unknown Finnish page is a 404", noFinnish.status === 404, `${noFinnish.status}`)
 
   const llms = await get("/llms.txt")
-  check("llms.txt lists every Finnish service page", finnish.every((p) => llms.body.includes(`${site}${p}.md`)))
+  check("llms.txt lists every service page", servicePaths.every((p) => llms.body.includes(`${site}${p}.md`)))
   check("llms.txt follows llmstxt.org (H1, summary, sections)", llms.status === 200 && /^# az\.sh\n\n> /.test(llms.body) && /\n## Case studies\n/.test(llms.body) && /\n## Optional\n/.test(llms.body))
   const full = await get("/llms-full.txt")
   check("llms-full.txt is longer than llms.txt", full.status === 200 && full.body.length > llms.body.length * 2, `${full.body.length} vs ${llms.body.length}`)
