@@ -14,6 +14,15 @@ export const siteUrl = "https://azsh.fi"
 
 export const absoluteUrl = (path: string) => `${siteUrl}${path === "/" ? "" : path}`
 
+// The canonical URL of the page at a router asPath. Query strings (?tag=) and
+// fragments drop off. "/index" is the home page: Next renders it under that
+// path when ISR regenerates it, so without this the live home page would name
+// https://azsh.fi/index as its canonical.
+export const canonicalUrl = (asPath: string) => {
+  const path = asPath.split(/[?#]/)[0]
+  return absoluteUrl(path === "/index" ? "/" : path)
+}
+
 export const org = {
   name: "az.sh",
   legalName: "az.sh Oy",
