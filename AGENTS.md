@@ -14,6 +14,7 @@ It has two faces:
 | `/` | A retro desktop "OS", drawn entirely in the browser | `pages/index.tsx`, `components/azshoyos/**` |
 | `/portfolio`, `/portfolio/projects/<slug>`, `/portfolio/people/<slug>` | The portfolio: case studies and team, statically built with ISR (300 s) | `pages/portfolio/**`, `components/standalonePages/portfolioPro/**` |
 | `/portfolio/contact`, `/portfolio/privacy` | Contact form (the ad landing page and every Contact button) and the privacy notice | `pages/portfolio/contact.tsx`, `pages/api/contact.ts`, `util/contact.ts`, `pages/portfolio/privacy.tsx` |
+| `/fi/<slug>` | Service pages in Finnish (test automation, software development, AI-assisted delivery), with the contact form on the page | `pages/fi/[slug].tsx`, text in `util/fi.ts` |
 
 And a machine-readable layer for search engines and AI agents:
 
@@ -35,6 +36,7 @@ And a machine-readable layer for search engines and AI agents:
 5. **Never publish an empty portfolio.** `loadPortfolio()` (`util/portfolio.ts`) decides what an empty API response means: in `next dev` it renders empty so the desktop works offline; in a Vercel production build it retries once, then fails the deploy (the previous deployment stays live); at production runtime it throws, so ISR keeps the last good page and the text routes answer 503. Server code always goes through `loadPortfolio()`; the `useProjects`/`usePeople` hooks in `standalonePages/portfolio/data/` are only for the desktop's in-browser Portfolio app.
 6. Do not commit `.env.local` or secrets. Everything `NEXT_PUBLIC_*` ships to the browser.
 7. **No tracking without consent, and none on `/`.** Ad and analytics tags load only from `util/tracking.ts`, only on pages that use `ProLayout`, and only after the visitor accepts in the cookie banner (`consent.tsx`). Reject is as easy as Accept. A new tag or cookie also goes into the privacy notice (`pages/portfolio/privacy.tsx`), and the owner reviews that text.
+8. **Finnish pages say what the English ones say.** `util/fi.ts` translates facts from the portfolio API and `util/site.ts`. When a number changes there, change it here too. A Finnish speaker reads every text change. Do not generate city or keyword variants (Google treats them as doorway pages), and add no hreflang: the pages have no English twin. Shared parts (header, form, cookie banner) get their Finnish text through `util/lang.ts`.
 
 ## Setup and commands
 
@@ -77,6 +79,8 @@ pages/
 util/
   site.ts                   company facts, services, siteUrl, clip()
   portfolio.ts              loadPortfolio(), item URLs, people<->project links
+  fi.ts                     text of the Finnish service pages (unit-tested)
+  lang.ts                   page language: context for shared parts, and <html lang>
   slug.ts                   slugify/slugOf (no imports, unit-tested)
   ldJson.ts                 safe JSON-LD serialisation (kept tiny: it ships to the browser)
   textRoute.ts              helper for the text routes (headers, 503 on API outage)

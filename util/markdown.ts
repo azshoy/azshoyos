@@ -3,7 +3,8 @@ import {imageToken, isSectionHeading, listParts, partHeading} from "@/components
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {absoluteUrl, org, plainRole, Service, services} from "@/util/site";
-import {itemPath, personWithRole, Portfolio, RelatedItem, summaryOf, teamOf, workTagsOf} from "@/util/portfolio";
+import {FiPage, fiPages, fiPath, FiSection} from "@/util/fi";
+import {itemPath, personWithRole, Portfolio, proofHref, RelatedItem, summaryOf, teamOf, workTagsOf} from "@/util/portfolio";
 
 
 // Markdown for AI assistants and coding agents: /llms.txt (https://llmstxt.org),
@@ -87,6 +88,25 @@ const personSummary = (p: Item) => {
 const personLine = (p: Item) =>
   `- ${link(p.title, `${itemPath('people', p)}.md`)}: ${inline(personSummary(p))}`
 
+// A Finnish service page (util/fi.ts) as Markdown.
+export const fiMarkdown = (p: FiPage, projects: ItemDict, level = 1) => {
+  const h = "#".repeat(level)
+  const section = (s: FiSection) => [`${h}# ${s.heading}`, ...(s.text ?? []), s.list ? s.list.map((l) => `- ${l}`).join("\n") : ""]
+  const href = proofHref(p, projects)
+  return [
+    `${h} ${p.h1}`,
+    `> ${p.lede}`,
+    ...p.sections.flatMap(section),
+    ...section(p.proof),
+    href ? `[${p.proof.linkLabel}](${/^https:/.test(href) ? href : absoluteUrl(href)})` : "",
+    `${h}# Usein kysyttyä`,
+    ...p.faq.flatMap((f) => [`**${f.q}**`, f.a]),
+    level === 1
+      ? `---\n\n${org.legalName} · Y-tunnus ${org.businessId} · ${org.email} · ${org.telephone} · HTML-versio: ${absoluteUrl(fiPath(p))} · Sivuston hakemisto: ${absoluteUrl("/llms.txt")}\n`
+      : `Sivu: ${absoluteUrl(fiPath(p))}\n`,
+  ].filter(Boolean).join("\n\n")
+}
+
 export const llmsTxt = (data: Portfolio) => [
   ...header(data),
   "## Case studies",
@@ -97,6 +117,10 @@ export const llmsTxt = (data: Portfolio) => [
   "## People",
   "",
   ...Object.values(data.people).map(personLine),
+  "",
+  "## Palvelut suomeksi",
+  "",
+  ...fiPages.map((p) => `- ${link(p.name, `${fiPath(p)}.md`)}: ${p.description}`),
   "",
   "## Optional",
   "",
@@ -114,6 +138,9 @@ export const llmsFullTxt = (data: Portfolio) => [
   "",
   ...Object.values(data.people).map(personLine),
   "",
+  "## Palvelut suomeksi",
+  "",
+  ...fiPages.map((p) => fiMarkdown(p, data.projects, 3)),
 ].join("\n")
 
 const footer = (path: string) => [

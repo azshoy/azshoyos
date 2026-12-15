@@ -1,6 +1,7 @@
 import {textRoute, NoPage} from "@/util/textRoute";
 import {absoluteUrl} from "@/util/site";
 import {itemPath} from "@/util/portfolio";
+import {fiPages, fiPath} from "@/util/fi";
 
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -15,6 +16,7 @@ export const getServerSideProps = textRoute("application/xml; charset=utf-8", ({
     ...Object.values(people).map((p) => itemPath('people', p)),
     "/portfolio/contact",
     "/portfolio/privacy",
+    ...fiPages.map(fiPath),
   ]
   return {body: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

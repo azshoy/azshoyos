@@ -4,18 +4,19 @@ import {GetStaticProps} from "next";
 import {itemPath, loadPortfolio, personWithRole, RelatedItem} from "@/util/portfolio";
 import {Member, portfolioGraph} from "@/util/structuredData";
 import {absoluteUrl, org, plainRole, services} from "@/util/site";
+import {fiPages, fiPath} from "@/util/fi";
 
 
-type Props = {caseStudies: RelatedItem[], team: RelatedItem[], services: ServiceProof[], members: Member[]}
+type Props = {caseStudies: RelatedItem[], team: RelatedItem[], services: ServiceProof[], finnish: {name: string, href: string}[], members: Member[]}
 
 const title = "Software consultancy in Oulu and Helsinki · az.sh"
 // Under 155 characters, so search results show all of it.
 const description = "az.sh Oy builds and runs software end to end from Oulu and Helsinki: DeFi protocols, Go and Next.js SaaS, "
   + "cloud, QA and design. Case studies and team."
 
-const ProLanding = ({caseStudies, team, services, members}: Props) => (
+const ProLanding = ({caseStudies, team, services, finnish, members}: Props) => (
   <ProLayout title={title} description={description} jsonLd={portfolioGraph(title, description, members)} markdownPath={"/portfolio.md"}>
-    <Landing caseStudies={caseStudies} team={team} services={services}/>
+    <Landing caseStudies={caseStudies} team={team} services={services} finnish={finnish}/>
   </ProLayout>
 )
 
@@ -44,6 +45,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
         id: p.id, title: p.title, subtitle: p.subtitle ?? null, icon: p.icon, href: itemPath('people', p),
       })),
       services: withProof,
+      finnish: fiPages.map((p) => ({name: p.name, href: fiPath(p)})),
       members: Object.values(people).map((p) => ({url: absoluteUrl(itemPath('people', p)), name: p.title, jobTitle: plainRole(p.subtitle) ?? null}))},
     revalidate: 300,
   }

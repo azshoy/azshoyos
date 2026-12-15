@@ -3,6 +3,7 @@ import {asPerson} from "@/components/standalonePages/portfolioPro/personSections
 import {portfolioAPIURL} from "@/components/standalonePages/portfolio/data/dataManager";
 import {absoluteUrl, org, plainRole, services, siteUrl} from "@/util/site";
 import {itemPath, RelatedItem, Target} from "@/util/portfolio";
+import {FiPage, fiPath} from "@/util/fi";
 
 
 // schema.org JSON-LD. Each page emits one @graph whose nodes point at each
@@ -166,6 +167,29 @@ export const companyPageGraph = (type: "ContactPage" | "WebPage", path: string, 
     organizationNode(),
     page(type, url, title, description, {breadcrumb: ref(ids.breadcrumb(url)), about: ref(ids.org)}),
     crumbs(url, [portfolioCrumb, {name: crumb, path}]),
+  )
+}
+
+// /fi/<slug>: one service, described in Finnish.
+export const fiServiceGraph = (p: FiPage) => {
+  const url = absoluteUrl(fiPath(p))
+  return graph(
+    websiteNode(),
+    orgStub(),
+    page("WebPage", url, p.title, p.description, {
+      inLanguage: "fi", breadcrumb: ref(ids.breadcrumb(url)), mainEntity: ref(`${url}#service`),
+    }),
+    {
+      "@type": "Service",
+      "@id": `${url}#service`,
+      name: p.name,
+      description: p.lede,
+      url,
+      provider: ref(ids.org),
+      areaServed: {"@type": "Country", name: "Finland"},
+      availableChannel: {"@type": "ServiceChannel", serviceUrl: `${url}#yhteys`, availableLanguage: org.languages},
+    },
+    crumbs(url, [portfolioCrumb, {name: p.name, path: fiPath(p)}]),
   )
 }
 

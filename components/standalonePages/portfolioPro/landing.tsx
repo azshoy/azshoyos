@@ -7,6 +7,7 @@ import {Avatar} from "@/components/standalonePages/portfolioPro/avatar";
 import {MetaText} from "@/components/standalonePages/portfolioPro/itemDetail";
 import {WorkWithUs} from "@/components/standalonePages/portfolioPro/workWithUs";
 import {RelatedItem} from "@/util/portfolio";
+import {Fragment} from "react";
 
 
 
@@ -17,9 +18,11 @@ type LandingProps = {
   caseStudies: (RelatedItem & {summary?: string | null})[]
   team: RelatedItem[]
   services: ServiceProof[]
+  // The service pages in Finnish.
+  finnish: {name: string, href: string}[]
 }
 
-export const Landing = ({caseStudies, team, services}: LandingProps) => {
+export const Landing = ({caseStudies, team, services, finnish}: LandingProps) => {
 
   return (
     <div className={styles.landing}>
@@ -79,6 +82,11 @@ export const Landing = ({caseStudies, team, services}: LandingProps) => {
               </li>
             ))}
           </ul>
+          <p className={styles.serviceNote} lang={"fi"}>
+            Suomeksi: {finnish.map((f, i) => (
+              <Fragment key={f.href}>{i > 0 ? " · " : ""}<Link className={styles.textLink} href={f.href}>{f.name}</Link></Fragment>
+            ))}
+          </p>
         </section>
       ) : null}
 

@@ -1,6 +1,7 @@
 import styles from "@/components/standalonePages/portfolioPro/pro.module.css";
 import {cls} from "@/util/misc";
 import {useEffect, useState} from "react";
+import {useLang} from "@/util/lang";
 
 
 export type ProTheme = 'light' | 'dark'
@@ -31,6 +32,7 @@ const MoonIcon = () => (
 )
 
 export const ThemeToggle = () => {
+  const fi = useLang() === "fi"
   const [stored, setStored] = useState<ProTheme | null>(null)
   const [systemDark, setSystemDark] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -68,8 +70,8 @@ export const ThemeToggle = () => {
       className={cls(styles.themeOption, mounted && effective === theme ? styles.themeOptionActive : '')}
       onClick={() => choose(theme)}
       aria-pressed={mounted ? effective === theme : undefined}
-      aria-label={`${label} theme`}
-      title={`${label} theme`}
+      aria-label={label}
+      title={label}
       type={"button"}
     >
       {icon}
@@ -77,9 +79,9 @@ export const ThemeToggle = () => {
   )
 
   return (
-    <div className={styles.themeSwitch} role={"group"} aria-label={"Colour theme"} suppressHydrationWarning={true}>
-      {option('light', <SunIcon/>, "Light")}
-      {option('dark', <MoonIcon/>, "Dark")}
+    <div className={styles.themeSwitch} role={"group"} aria-label={fi ? "Väriteema" : "Colour theme"} suppressHydrationWarning={true}>
+      {option('light', <SunIcon/>, fi ? "Vaalea teema" : "Light theme")}
+      {option('dark', <MoonIcon/>, fi ? "Tumma teema" : "Dark theme")}
     </div>
   )
 }
