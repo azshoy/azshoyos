@@ -3,15 +3,18 @@ import {cls} from "@/util/misc";
 import Head from "next/head";
 import Link from "next/link";
 import {ThemeToggle, themeBootScript} from "@/components/standalonePages/portfolioPro/themeToggle";
-import {ReactNode} from "react";
+import {ReactNode, useEffect} from "react";
 import {CopyValue} from "@/components/standalonePages/portfolioPro/copyValue";
 import {SeoHead} from "@/components/seo/SeoHead";
-import {org} from "@/util/site";
+import {absoluteUrl, org} from "@/util/site";
+import {Lang, LangContext} from "@/util/lang";
 import {ConsentBanner, CookieSettingsLink} from "@/components/standalonePages/portfolioPro/consent";
 
 
 type ProLayoutProps = {
   active?: 'projects' | 'people'
+  // Language of the page and of the header, footer, form and cookie banner around it.
+  lang?: Lang
   title: string
   // Shown in search results and in link previews on Slack, LinkedIn etc.
   description?: string
@@ -19,6 +22,8 @@ type ProLayoutProps = {
   jsonLd?: object
   // This page's Markdown twin (see pages/md), for agents.
   markdownPath?: string
+  // The same page in other languages (hreflang), itself included.
+  alternates?: {hrefLang: string, path: string}[]
   image?: string
   noindex?: boolean
   ogType?: 'website' | 'article' | 'profile'
@@ -35,16 +40,33 @@ export const MailIcon = () => (
 const defaultDescription = "Software engineering and design: selected work and the people behind it."
 
 const nav = [
-  {href: "/portfolio/projects", label: "Projects", key: "projects"},
-  {href: "/portfolio/people", label: "People", key: "people"},
-  {href: "/", label: "Desktop", key: "desktop"},
+  {href: "/portfolio/projects", label: {en: "Projects", fi: "Projektit"}, key: "projects"},
+  {href: "/portfolio/people", label: {en: "People", fi: "Tiimi"}, key: "people"},
+  {href: "/", label: {en: "Desktop", fi: "Työpöytä"}, key: "desktop"},
 ]
 
-export const ProLayout = ({active, title, description, jsonLd, markdownPath, image, noindex, ogType, children}: ProLayoutProps) => {
+// The Finnish pages carry their own contact form, so Contact stays on the page.
+const chrome = {
+  en: {home: "az.sh, home", contact: "Contact", contactLabel: "Contact az.sh", contactHref: "/portfolio/contact",
+    businessId: "Business ID", places: `${org.locations.join(" and ")}, Finland`, email: "email address", privacy: "Privacy"},
+  fi: {home: "az.sh, etusivu", contact: "Ota yhteyttä", contactLabel: "Ota yhteyttä az.sh:hon", contactHref: "#yhteys",
+    businessId: "Y-tunnus", places: "Oulu ja Helsinki", email: "sähköpostiosoite", privacy: "Tietosuoja (englanniksi)"},
+}
+
+export const ProLayout = ({active, lang = "en", title, description, jsonLd, markdownPath, alternates, image, noindex, ogType, children}: ProLayoutProps) => {
+  const t = chrome[lang]
+  // pages/_document.tsx sets <html lang> on a full load; this keeps it right
+  // when people move between the languages without one.
+  useEffect(() => {
+    document.documentElement.lang = lang
+    return () => { document.documentElement.lang = "en" }
+  }, [lang])
   return (
+    <LangContext.Provider value={lang}>
     <div className={styles.page}>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        {alternates?.map((a) => <link key={a.hrefLang} rel="alternate" hrefLang={a.hrefLang} href={absoluteUrl(a.path)}/>)}
       </Head>
       <SeoHead
         title={title}
@@ -63,7 +85,7 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
       <noscript><style dangerouslySetInnerHTML={{__html: "img[data-fade]{opacity:1!important}[data-slot]{animation:none!important}"}}/></noscript>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link className={styles.brand} href={"/portfolio"} aria-label={"az.sh, home"}>
+          <Link className={styles.brand} href={"/portfolio"} aria-label={t.home}>
             <img className={styles.brandLogo} src={"/icons/start.svg"} alt={"az.sh"}/>
           </Link>
           <div className={styles.headerRight}>
@@ -74,13 +96,13 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
                   href={n.href}
                   className={cls(styles.navLink, active === n.key ? styles.navLinkActive : '')}
                 >
-                  {n.label}
+                  {n.label[lang]}
                 </Link>
               ))}
             </nav>
-            <Link className={styles.contactButton} href={"/portfolio/contact"} aria-label={"Contact az.sh"}>
+            <Link className={styles.contactButton} href={t.contactHref} aria-label={t.contactLabel}>
               <MailIcon/>
-              <span className={styles.contactButtonText}>Contact</span>
+              <span className={styles.contactButtonText}>{t.contact}</span>
             </Link>
             <ThemeToggle/>
           </div>
@@ -90,16 +112,17 @@ export const ProLayout = ({active, title, description, jsonLd, markdownPath, ima
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <span>
-            {org.legalName} · Business ID {org.businessId} · {org.locations.join(" and ")}, Finland
+            {org.legalName} · {t.businessId} {org.businessId} · {t.places}
           </span>
           <span className={styles.footerLinks}>
-            <CopyValue value={org.email} label={"email address"}/>
-            <Link className={styles.footerLink} href={"/portfolio/privacy"}>Privacy</Link>
+            <CopyValue value={org.email} label={t.email}/>
+            <Link className={styles.footerLink} href={"/portfolio/privacy"}>{t.privacy}</Link>
             <CookieSettingsLink/>
           </span>
         </div>
       </footer>
       <ConsentBanner/>
     </div>
+    </LangContext.Provider>
   )
 }

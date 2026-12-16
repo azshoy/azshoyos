@@ -1,5 +1,6 @@
 import styles from "@/components/standalonePages/portfolioPro/pro.module.css";
 import {useEffect, useRef, useState} from "react";
+import {useLang} from "@/util/lang";
 
 
 type CopyValueProps = {
@@ -10,6 +11,8 @@ type CopyValueProps = {
 // mailto:/tel: hand off to whatever handler the OS registered, which on desktop
 // is often nothing at all. Copying is the same everywhere.
 export const CopyValue = ({value, label}: CopyValueProps) => {
+  const fi = useLang() === "fi"
+  const copyLabel = fi ? `Kopioi ${label}` : `Copy ${label}`
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -46,11 +49,11 @@ export const CopyValue = ({value, label}: CopyValueProps) => {
       type={"button"}
       className={styles.copyValue}
       onClick={copy}
-      title={`Copy ${label}`}
-      aria-label={`Copy ${label}: ${value}`}
+      title={copyLabel}
+      aria-label={`${copyLabel}: ${value}`}
     >
       <span className={styles.copyText}>{value}</span>
-      <span className={styles.copyHint} aria-live={"polite"}>{copied ? "Copied" : ""}</span>
+      <span className={styles.copyHint} aria-live={"polite"}>{copied ? (fi ? "Kopioitu" : "Copied") : ""}</span>
     </button>
   )
 }

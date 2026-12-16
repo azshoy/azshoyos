@@ -2,6 +2,7 @@ import Head from "next/head";
 import {useRouter} from "next/router";
 import {absoluteUrl, clip, org} from "@/util/site";
 import {ldJson} from "@/util/ldJson";
+import {useLang} from "@/util/lang";
 
 
 type SeoHeadProps = {
@@ -23,6 +24,7 @@ export const SeoHead = ({title, description, jsonLd, markdownPath, image, noinde
   const canonical = absoluteUrl(useRouter().asPath.split(/[?#]/)[0])
   const summary = clip(description)
   const ogImage = image ?? absoluteUrl(org.ogImage)
+  const ogLocale = useLang() === "fi" ? "fi_FI" : "en_GB"
   return (
     <Head>
       <title>{title}</title>
@@ -35,7 +37,7 @@ export const SeoHead = ({title, description, jsonLd, markdownPath, image, noinde
       <meta property="og:description" content={summary}/>
       <meta property="og:type" content={ogType}/>
       <meta property="og:site_name" content={org.name}/>
-      <meta property="og:locale" content="en_GB"/>
+      <meta property="og:locale" content={ogLocale}/>
       <meta property="og:image" content={ogImage}/>
       {image ? null : <meta property="og:image:width" content="1200"/>}
       {image ? null : <meta property="og:image:height" content="630"/>}
