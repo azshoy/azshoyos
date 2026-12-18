@@ -19,8 +19,8 @@ const text = {
   },
   fi: {
     settings: "Evästeasetukset", title: "Evästeet", purposes: "Evästeiden käyttötarkoitukset", what: "Mitä käytämme (englanniksi)",
-    askAds: "az.sh Oy pyytää lupaa käyttää Googlen (Analytics, Ads) ja LinkedInin evästeitä. Niillä mitataan käyntejä, nähdään, mitkä mainokset johtavat yhteydenottoon, ja näytetään mainoksiamme sivuilla käyneille. Tietoja voi siirtyä Yhdysvaltoihin. Mitään ei ladata ennen kuin valitset.",
-    askAnalytics: "az.sh Oy pyytää lupaa käyttää Google Analyticsin evästeitä. Niillä nähdään, mitä sivuja luetaan ja mistä sivuille tullaan. Tietoja voi siirtyä Yhdysvaltoihin. Mitään ei ladata ennen kuin valitset.",
+    askAds: "az.sh Oy pyytää lupaa käyttää Googlen (Analytics, Ads) ja LinkedInin evästeitä. Niillä mitataan käyntejä, nähdään, mitkä mainokset johtavat yhteydenottoon, ja näytetään mainoksiamme sivuilla käyneille. Tietoja voi siirtyä Yhdysvaltoihin. Mitään ei ladata ennen valintaasi.",
+    askAnalytics: "az.sh Oy pyytää lupaa käyttää Google Analyticsin evästeitä. Niillä nähdään, mitä sivuja luetaan ja mistä sivuille tullaan. Tietoja voi siirtyä Yhdysvaltoihin. Mitään ei ladata ennen valintaasi.",
     measurement: "Mittaus", measurementDetail: "Google Analytics: mitä sivuja luetaan ja mistä sivuille tullaan.",
     ads: "Mainonta", adsDetail: "Google Ads ja LinkedIn: mitkä mainokset johtavat yhteydenottoon, sekä uudelleenmarkkinointi eli mainostemme näyttäminen sivuilla käyneille.",
     reject: "Hylkää kaikki", accept: "Hyväksy kaikki", save: "Tallenna valinta", choose: "Valitse",
