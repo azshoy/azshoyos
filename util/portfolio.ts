@@ -5,6 +5,7 @@ import {IDdAndKeyWorded, ItemDict} from "@/components/standalonePages/portfolio/
 import {asPerson} from "@/components/standalonePages/portfolioPro/personSections";
 import {slugOf} from "@/util/slug";
 import {playfulSentences} from "@/util/site";
+import type {ServicePage} from "@/util/servicePages";
 
 
 // Server-side access to the portfolio API for pages, sitemap, llms.txt and the
@@ -65,6 +66,10 @@ export const resolveItem = (items: ItemDict, segment: string): {item?: ItemDict[
 // The person whose job title names a role, as proof for a service line.
 export const personWithRole = (people: ItemDict, role: string) =>
   Object.values(people).find((p) => (p.subtitle ?? "").toLowerCase().includes(role.toLowerCase()))
+
+// Where a service page's proof lives; none if the case study is not in the API.
+export const proofHref = ({proof: {source}}: ServicePage, projects: ItemDict) =>
+  "url" in source ? source.url : projects[source.project] ? itemPath('projects', projects[source.project]) : undefined
 
 export type RelatedItem = {
   id: string

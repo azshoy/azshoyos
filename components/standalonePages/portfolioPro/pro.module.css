@@ -1875,6 +1875,26 @@ textarea.input { resize: vertical; min-height: 9rem; line-height: 1.5; }
 .prose a { color: var(--pro-accent); }
 .prose code { font-family: var(--pro-mono); font-size: 0.88em; }
 
+.prose h3 { margin: 1.25rem 0 0.25rem; font-size: 1rem; font-weight: 600; }
+
+/* The Finnish service pages (/fi): lede under the h1, and the form at the end. */
+.fiLede {
+  margin: -0.75rem 0 1.5rem;
+  max-width: var(--pro-measure);
+  color: var(--pro-muted);
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+
+.fiContact {
+  width: 100%;
+  max-width: 46rem;
+  margin-top: 3rem;
+  scroll-margin-top: 5rem;
+}
+
+.fiContact > .pageTitle { margin-bottom: 1rem; }
+
 /* Cookie banner: bottom corner, never covers the header or the page's own buttons on desktop. */
 .consent {
   position: fixed;

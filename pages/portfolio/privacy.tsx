@@ -9,7 +9,7 @@ import {hasAdTags, hasAnalyticsTags} from "@/util/tracking";
 const title = "Privacy notice · az.sh"
 const description = `How ${org.legalName} handles the personal data in enquiries and the cookies on azsh.fi.`
 // Owner-reviewed text. Change it here when a processor, a tag or the retention period changes.
-const updated = "2026-12-08"
+const updated = "2026-12-15"
 
 const Privacy = () => (
   <ProLayout title={title} description={description} jsonLd={companyPageGraph("WebPage", "/portfolio/privacy", "Privacy", title, description)}>
@@ -67,7 +67,7 @@ const Privacy = () => (
       </p>
 
       <h2 id={"cookies"}>Cookies and similar storage</h2>
-      <p>Without your consent, the portfolio pages (everything under <code>/portfolio</code>) store only:</p>
+      <p>Without your consent, the portfolio pages (everything under <code>/portfolio</code>, <code>/services</code> and <code>/fi</code>) store only:</p>
       <ul>
         <li><code>pro-theme</code> in your browser&apos;s local storage, if you pick light or dark mode, until you clear your browser data;</li>
         <li><code>azsh-consent</code> in your browser&apos;s local storage: your cookie choice. After 12 months we ask again.</li>
