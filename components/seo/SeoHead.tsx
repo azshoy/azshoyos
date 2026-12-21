@@ -1,6 +1,6 @@
 import Head from "next/head";
 import {useRouter} from "next/router";
-import {absoluteUrl, clip, org} from "@/util/site";
+import {absoluteUrl, canonicalUrl, clip, org} from "@/util/site";
 import {ldJson} from "@/util/ldJson";
 import {useLang} from "@/util/lang";
 
@@ -20,8 +20,7 @@ type SeoHeadProps = {
 
 // Everything robots and agents read from <head>. The pages own what people see.
 export const SeoHead = ({title, description, jsonLd, markdownPath, image, noindex, ogType = 'website'}: SeoHeadProps) => {
-  // Query strings (?tag=) and fragments all canonicalise to the bare path.
-  const canonical = absoluteUrl(useRouter().asPath.split(/[?#]/)[0])
+  const canonical = canonicalUrl(useRouter().asPath)
   const summary = clip(description)
   const ogImage = image ?? absoluteUrl(org.ogImage)
   const ogLocale = useLang() === "fi" ? "fi_FI" : "en_GB"
