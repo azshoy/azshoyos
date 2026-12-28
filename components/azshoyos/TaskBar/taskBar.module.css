@@ -64,7 +64,7 @@
   font-size: 1.2em;
 }
 .taskBarButton:not(.startButton){
-    max-width: calc(var(--scale) * 220px);
+    max-width: calc(var(--scale) * 240px);
     overflow: hidden;
     white-space: nowrap;
 }
@@ -172,4 +172,9 @@
         text-align: center;
     }
 }
-
+.flashing{
+    animation: clockFlash 1s step-end infinite;
+}
+@keyframes clockFlash{
+    50% { opacity: 0; }
+}

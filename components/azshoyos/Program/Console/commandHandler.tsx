@@ -24,6 +24,7 @@ export type Result = {
 
 export const handleCommand = async (commandStatus: CommandStatus, c: string | undefined, args: string[], context:ConsoleContext) => {
   if (commandStatus.status == Status.EXITED) {
+    c = c?.toLowerCase()
     await runCommand(c, args, context).then(output => {
       if ("exitCode" in output){
         context.printLine(output.output)

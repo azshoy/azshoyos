@@ -8,6 +8,7 @@ import {shutdownCommand} from "@/components/azshoyos/Program/Console/Commands/sh
 import {csCommand} from "@/components/azshoyos/Program/Console/Commands/cs";
 import {challengeCommand} from "@/components/azshoyos/Program/Console/Commands/challenge/challenge";
 import {retroCommand} from "@/components/azshoyos/Program/Console/Commands/retro";
+import {flashCommand} from "@/components/azshoyos/Program/Console/Commands/flash";
 
 //import {TemplateCommand} from "@/components/Program/Console/Commands/TEMPLATE";
 
@@ -25,7 +26,8 @@ export const commands:{[key: string]: Command} = {
   shutdown: shutdownCommand,
   pesti: alias.pesti,
   challenge:challengeCommand,
-  retro: retroCommand
+  retro: retroCommand,
+  hy7f: flashCommand,
 
   //template: TemplateCommand,
 }

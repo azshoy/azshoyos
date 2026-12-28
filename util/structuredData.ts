@@ -127,7 +127,7 @@ const page = (type: string, url: string, title: string, description: string | un
   ...extra,
 })
 
-const graph = (...nodes: Node[]) => ({"@context": "https://schema.org", "@graph": nodes})
+const graph = (...nodes: Node[]) => ({"@context": "https://schema.org", "@graph": JSON.parse(JSON.stringify(nodes)) as Node[]})
 
 const portfolioCrumb = {name: "Portfolio", path: "/portfolio"}
 const listCrumb = (target: Target) => ({name: target === 'projects' ? "Projects" : "People", path: `/portfolio/${target}`})

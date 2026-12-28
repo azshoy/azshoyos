@@ -35,16 +35,18 @@ export const TaskBar = ({
 
 
 export const Clock = () => {
-  const [, setTime] = useState(Date.now());
+  const [time, setTime] = useState<number | null>(null);
+  const {clockFlash} = useContext(TaskManagerContext)
   useEffect(() => {
+    setTime(Date.now())
     const interval = setInterval(() => setTime(Date.now()), 1000);
     return () => {
       clearInterval(interval);
     };
   }, []);
-  const digits = new Date().toLocaleString('fi-Fi', {hour: '2-digit', minute: '2-digit',  hour12: false, timeZone: 'Europe/Helsinki' })
+  const digits = clockFlash ?? (time === null ? "" : new Date(time).toLocaleString('fi-Fi', {hour: '2-digit', minute: '2-digit',  hour12: false, timeZone: 'Europe/Helsinki' }))
   return (
-    <div className={styles.clock}>
+    <div className={`${styles.clock} ${clockFlash ? styles.flashing : ''}`}>
       <div className={styles.num}>{digits[0]}</div>
       <div className={styles.num}>{digits[1]}</div>
       <div>{digits[2]}</div>

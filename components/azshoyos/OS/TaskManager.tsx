@@ -38,6 +38,8 @@ export type TaskManagerInterface = {
   overlayFilter: CSSProperties['backdropFilter']
   specialEffects: {effects: string[], add: (s:string) => void, remove: (s:string) => void, updated: number} 
   startTaskByPath: (f: string) => boolean
+  clockFlash: string | null
+  setClockFlash: (time: string | null) => void
 }
 
 
@@ -102,7 +104,9 @@ export const TaskManagerContext = createContext<TaskManagerInterface>({
   setOverlayFilter: (s: CSSProperties['backdropFilter']) =>{},
   specialEffects: {effects: [], add: (s:string) => {}, remove: (s:string)=> {}, updated: 0},
   startTaskByPath: (f:string) => false,
-  overlayFilter: "none"
+  overlayFilter: "none",
+  clockFlash: null,
+  setClockFlash: (time: string | null) => {}
 });
 
 export const TaskManagerProvider = ({
@@ -125,6 +129,7 @@ export const TaskManagerProvider = ({
 
   const [background, setAsBackground] = useState<CSSProperties['background']>('var(--blue-dark)')
   const [overlayFilter, setOverlayFilter] = useState<CSSProperties['backdropFilter']>('none')
+  const [clockFlash, setClockFlash] = useState<string | null>(null)
 
   
   const startTaskByPath = (path: string) => {
@@ -237,7 +242,7 @@ export const TaskManagerProvider = ({
 
 
   return (
-    <TaskManagerContext.Provider value={{programs, shortcuts, shortcutID, tasks, taskUpdate, shutDown, setShutDown, setShortcuts, shortcutUpdate, setShortcutUpdate, runXonY, startNewTask:setNewTask, killTask:setKillTask, swapTask, setAsBackground, setOverlayFilter, overlayFilter, specialEffects, startTaskByPath}}>
+    <TaskManagerContext.Provider value={{programs, shortcuts, shortcutID, tasks, taskUpdate, shutDown, setShutDown, setShortcuts, shortcutUpdate, setShortcutUpdate, runXonY, startNewTask:setNewTask, killTask:setKillTask, swapTask, setAsBackground, setOverlayFilter, overlayFilter, specialEffects, startTaskByPath, clockFlash, setClockFlash}}>
       <DragManagerProvider>
         <WindowManagerProvider>
           {children}
