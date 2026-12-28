@@ -172,4 +172,9 @@
         text-align: center;
     }
 }
-
+.flashing{
+    animation: clockFlash 1s step-end infinite;
+}
+@keyframes clockFlash{
+    50% { opacity: 0; }
+}
