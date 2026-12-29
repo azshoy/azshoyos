@@ -92,6 +92,16 @@ export const programData:{[key: string]: ProgramConstructor} = {
       path: ["games"]
     }
   },
+  jsPlayground: {
+    title: "JS playground",
+    description: "Write and run JavaScript",
+    type: ProgramType.APP_WINDOW,
+    appId: 'jsPlayground',
+    shortcut: {
+      icon: "/icons/json.svg",
+      position: {x: 0.8, y: 0.6},
+    }
+  },
   /* UNCOMMENT TO ADD PEOPLE / PROJECTS TO SITE.
   portfolioPeople: {
     title: "People",

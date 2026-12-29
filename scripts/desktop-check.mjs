@@ -98,15 +98,37 @@ try {
   check("Tab focuses nothing on the desktop (as on production)", (await evaluate("document.activeElement.tagName")) === "BODY")
   check("page does not scroll", (await evaluate("[document.scrollingElement.scrollTop, getComputedStyle(document.body).overflow]"))?.join() === "0,hidden")
 
-  // Double-click the Readme.md icon and expect its window text.
-  const pos = await evaluate(`(() => { const el = [...document.querySelectorAll('#__next *')].find(e => e.children.length === 0 && e.textContent.trim() === 'Readme.md'); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y - 20} })()`)
-  if (pos) {
+  const openIcon = async (label) => {
+    const pos = await evaluate(`(() => { const el = [...document.querySelectorAll('#__next *')].find(e => e.children.length === 0 && e.textContent.trim() === '${label}'); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y - 20} })()`)
+    if (!pos) return
     for (const clickCount of [1, 2]) {
       await send("Input.dispatchMouseEvent", {type: "mousePressed", x: pos.x, y: pos.y, button: "left", clickCount})
       await send("Input.dispatchMouseEvent", {type: "mouseReleased", x: pos.x, y: pos.y, button: "left", clickCount})
     }
     await sleep(1000)
   }
+
+  await openIcon("JS playground")
+  const runJs = async (code, wait, button = "Run") => {
+    await evaluate(`(() => { const t = document.querySelector('textarea[aria-label="JavaScript code"]'); t.focus(); t.select() })()`)
+    await send("Input.insertText", {text: code})
+    await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent === '${button}').click()`)
+    await sleep(wait)
+    return evaluate(`document.querySelector('[role="log"]').innerText`)
+  }
+  const jsOutput = await runJs(`console.log("sum", 1 + 1, typeof document, typeof localStorage); await fetch("${base}/").catch(() => console.log("offline"))`, 1000)
+  check("JS playground runs code without access to the site", jsOutput?.trim() === "sum 2 undefined undefined\noffline", jsOutput)
+  const loopOutput = await runJs("while (true) {}", 4000)
+  check("JS playground stops an endless loop", loopOutput?.includes("Stopped"), loopOutput)
+  const passOutput = await runJs("const sum = (n) => n.reduce((a, b) => a + b, 0) // done", 1000, "Test")
+  check("JS playground tests pass for a right answer", /(\d+)\/\1 tests passed/.test(passOutput) && !passOutput.includes("FAIL"), passOutput)
+  const failOutput = await runJs("const sum = (n) => 'wrong'", 1000, "Test")
+  check("JS playground tests fail for a wrong answer", failOutput?.includes("FAIL") && /\b0\/\d+ tests passed/.test(failOutput), failOutput)
+  await evaluate(`document.querySelector('textarea[aria-label="JavaScript code"]').closest('[class*="window"]').querySelector('button[class*="close"]').click()`)
+  await sleep(500)
+
+  // Double-click the Readme.md icon and expect its window text.
+  await openIcon("Readme.md")
   const readmeOpen = await evaluate(`[...document.querySelectorAll('#__next *')].some(e => !e.closest('section[aria-labelledby]') && e.offsetParent !== null && e.textContent.includes('high ownership in product based projects') && e.children.length < 20)`)
   check("double-clicking Readme.md opens its window", readmeOpen)
 
