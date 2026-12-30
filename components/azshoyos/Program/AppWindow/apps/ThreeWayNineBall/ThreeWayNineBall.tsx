@@ -56,6 +56,8 @@ const ActualGame = ({names}:{names: [string, string, string]}) => {
     setCursor(p)
   }
   const keypressHandler = (e:KeyboardEvent) => {
+    // dont take keys from someone typing in another window
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
     e.preventDefault()
     if (e.key == " " || e.key == "Spacebar"){
       setAction('next')
@@ -94,7 +96,7 @@ const ActualGame = ({names}:{names: [string, string, string]}) => {
     if (window && document){
       randomize()
       document.addEventListener('keydown', keypressHandler)
-      return () => document.removeEventListener('keypress', keypressHandler)
+      return () => document.removeEventListener('keydown', keypressHandler)
     }
   }, [])
   useEffect(() => {
